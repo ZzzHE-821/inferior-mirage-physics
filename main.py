@@ -1,4 +1,4 @@
-"""Run all experiments, generate 8 report figures, and build the 9-page PDF report."""
+"""Run all experiments, generate 8 report figures, and build the 11-page PDF report."""
 
 import argparse
 import csv
@@ -103,11 +103,11 @@ def main():
 
     render_figures(ROOT, mapping, images, layers, vis_cells, sensitivity, scale_rows, sph_scan, risk_summary)
     render_deliverables(
-        ROOT, profiles, distances, images, layers, rk, flat_error, rk_turn_x,
+        ROOT, profiles, scenarios, distances, images, layers, rk, flat_error, rk_turn_x,
         conv_orders, hydro_comp, vis_summary, sensitivity, scale_rows, sph_scan, risk_summary,
         latex=args.latex, sources_only=args.sources_only,
     )
-    print("Verified core tasks (I)-(IV) + 4 extensions; generated 14 CSVs, 8 figures, and 9-page PDF report.")
+    print("Verified core tasks (I)-(IV) + 4 extensions; generated 14 CSVs, 8 figures, and 11-page PDF report.")
 
 
 if __name__ == "__main__":

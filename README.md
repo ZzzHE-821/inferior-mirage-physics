@@ -1,36 +1,36 @@
 # 熱路面上的下現海市蜃樓
 
-普通物理期末專題。用 Python 寫梯度折射率光線追蹤程式，模擬夏天熱路面上的下現海市蜃樓，分析光路轉向條件、正倒像範圍、參數敏感度、100 m / 1 km / 10 km 遠距條件，以及數值分層誤差怎麼改善。
+普通物理期末專題。用 Python 寫梯度折射率光線追蹤程式，模擬夏天熱路面上的下現海市蜃樓，依題目順序分析光路轉向條件、折射率剖面與正倒雙像、100 m / 1 km / 10 km 遠距條件，以及數值分層誤差改善與 RK4 驗證，並附上眼高可見分區與參數敏感度兩頁補充討論。
 
 ## 報告檔案
 
-- **書面報告（9 頁 PDF）**：[docs/report/海市蜃樓_作品說明書.pdf](docs/report/海市蜃樓_作品說明書.pdf)
+- **書面報告（11 頁 PDF，頁碼在右下角）**：[docs/report/海市蜃樓_作品說明書.pdf](docs/report/海市蜃樓_作品說明書.pdf)
 - **LaTeX 原始檔與 Overleaf 壓縮包**：[docs/report/main.tex](docs/report/main.tex) · [docs/report/overleaf_upload.zip](docs/report/overleaf_upload.zip)
-- **圖表**：`figures/fig1_profile.png` 到 `figures/fig8_layer_risk.png`（皆為 300 DPI）
+- **圖表**：`figures/fig1_profile.png` 到 `figures/fig8_layer_risk.png`（皆為 300 DPI；圖號依說明書出現順序編為 圖 1–圖 8）
 
-## 題目對應內容
+## 說明書結構與題目對應
 
-| 題目項目 | 內容 | 圖表與資料 |
+| 說明書頁碼 | 題目項目 | 圖表與資料 |
 | --- | --- | --- |
-| 任務 (I)：入射角與梯度對光路的影響 | 推導 `n cos α = q` 與射線微分方程，掃描俯角、溫差與熱層尺度 `H` | 圖 2、圖 5、`ray_paths.csv`、`scale_scan.csv` |
-| 任務 (II)：折射率隨高度與溫度變化及成像條件 | 乾空氣近似 `n(z) = 1 + AP/T(z)`、臨界俯角、表觀近緣、280 m 正倒雙像 | 圖 1、圖 3、`profile.csv`、`near_edge.csv`、`imaging_solutions.csv` |
-| 補充：不同眼高的成像區域 | 比較眼高 0.50 m 和 1.50 m 在 60 × 59 格點中的盲區、正像區與雙像區 | 圖 4、`visibility_map.csv` |
-| 補充：參數敏感度與熱層尺度 | 對數全微分估算、單一參數微調表與 `H` 對轉向位置影響 | 圖 5、`sensitivity.csv`、`scale_scan.csv` |
-| 任務二 (III)（加分）：100 m、1 km、10 km | 平面與球面靜力氣壓反推，並比較忽略重力氣壓的誤差 | 表 5、表 6、`distance.csv` |
-| 補充：球面幾何地平線上限 | 畫出地平線弧長與所需溫差曲線（0.5 m 地平線 2.524 km，10 km 至少需 7.85 m） | 圖 6、`spherical_scan.csv` |
-| 任務三 (IV)（加分）：計算誤差與改善證明 | 均勻直線、線性 `n²` 拋物線四階驗證；比較中點常值與層內線性 `n²` 分層 | 圖 7、`layer_convergence.csv`、`rk4_verification.csv` |
-| 補充：多角度分層漏判統計 | 測試 16 個俯角 × 8 種層數 × 2 方法（共 256 組），比較漏判數與 P95 誤差 | 圖 8、`layer_risk.csv`、`layer_risk_summary.csv` |
+| 第 1 頁 | 封面、摘要、作業對應與座標說明 | 預留組員姓名與學號欄位 |
+| 第 2 頁 | 任務 (I)：光線模型、入射角與梯度影響 | 圖 1（`fig2_rays.png`）、`ray_paths.csv` |
+| 第 3–4 頁 | 任務 (II)：折射率剖面、形成條件對照與正倒雙像 | 表 1–2、圖 2–3（`fig1_profile.png`、`fig3_images.png`）、`profile.csv`、`near_edge.csv`、`imaging_solutions.csv` |
+| 第 5–6 頁 | 任務二 (III)（加分）：100 m、1 km、10 km 條件與地平線上限 | 表 3–5、圖 4（`fig6_distance.png`）、`distance.csv`、`spherical_scan.csv` |
+| 第 7–8 頁 | 任務三 (IV)（加分）：分層誤差、256 組漏判統計與 RK4 驗證 | 圖 5–6（`fig7_error.png`、`fig8_layer_risk.png`）、表 6–8、`layer_convergence.csv`、`layer_risk_summary.csv`、`rk4_verification.csv` |
+| 第 9 頁 | 補充討論（一）：不同眼高（0.50 m vs 1.50 m）可見性分區 | 圖 7（`fig4_visibility.png`）、表 9、`visibility_map.csv` |
+| 第 10 頁 | 補充討論（二）：參數敏感度與熱層尺度 H | 表 10–11、圖 8（`fig5_sensitivity.png`）、`sensitivity.csv`、`scale_scan.csv` |
+| 第 11 頁 | 結論、模型限制、重現方式與參考資料 | 底部留白可放實拍照片、組員分工或心得 |
 
 ## 怎麼跑程式
 
-圖表和 PDF 用微軟正黑體（預設抓 Windows 字型資料夾；如果系統不同，可設環境變數 `MIRAGE_FONT_DIR` 指向含 `msjh.ttc`、`msjhbd.ttc` 的路徑）。
+PDF 內文優先使用 `NotoSerifTC-VF.ttf`（搭配粗體微軟正黑體標題）；若系統沒有安裝對應字型，可設環境變數 `MIRAGE_FONT_DIR` 指向字型資料夾。
 
 ```powershell
 python -m pip install -r requirements-lock.txt
 python main.py
 ```
 
-- `python main.py`：跑完所有計算，產生 14 份 CSV、8 張圖、`main.tex`、`overleaf_upload.zip` 和 9 頁 PDF。
+- `python main.py`：跑完所有計算，產生 14 份 CSV、8 張圖、`main.tex`、`overleaf_upload.zip` 和 11 頁 PDF。
 - `python main.py --latex`：如果電腦有裝 Tectonic，可以改用 LaTeX 編譯 PDF。
 - `python main.py --sources-only`：只更新數據、圖片與 LaTeX 檔，不重新輸出 PDF。
 
@@ -48,4 +48,4 @@ python checks/verify_boundaries.py
 
 ## 繳交前記得
 
-到 [src/deliverables.py](src/deliverables.py) 第 1 頁填上組員姓名和學號，再跑一次 `python main.py` 就會更新 PDF。
+到 [src/deliverables.py](src/deliverables.py) 第 1 頁填上組員姓名和學號（若有需要也能在第 11 頁底部空白補放實拍對照圖、組員分工或心得），再跑一次 `python main.py` 就會更新 PDF。
