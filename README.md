@@ -2,6 +2,8 @@
 
 普通物理期末專題。用 Python 寫梯度折射率光線追蹤程式，模擬夏天熱路面上的下現海市蜃樓，依題目順序分析光路轉向條件、折射率剖面與正倒雙像、100 m / 1 km / 10 km 遠距條件，以及數值分層誤差改善與 RK4 驗證，並附上眼高可見分區與參數敏感度兩頁補充討論。
 
+組員：林育賢（4115064210）、董亮廷（4115064232）
+
 ## 報告檔案
 
 - **書面報告（11 頁 PDF，頁碼在右下角）**：[docs/report/海市蜃樓_作品說明書.pdf](docs/report/海市蜃樓_作品說明書.pdf)
@@ -12,14 +14,14 @@
 
 | 說明書頁碼 | 題目項目 | 圖表與資料 |
 | --- | --- | --- |
-| 第 1 頁 | 封面、摘要、作業對應與座標說明 | 預留組員姓名與學號欄位 |
+| 第 1 頁 | 封面、摘要、作業對應與座標說明 | 組員名單、摘要、作業對應與座標定義 |
 | 第 2 頁 | 任務 (I)：光線模型、入射角與梯度影響 | 圖 1（`fig2_rays.png`）、`ray_paths.csv` |
 | 第 3–4 頁 | 任務 (II)：折射率剖面、形成條件對照與正倒雙像 | 表 1–2、圖 2–3（`fig1_profile.png`、`fig3_images.png`）、`profile.csv`、`near_edge.csv`、`imaging_solutions.csv` |
 | 第 5–6 頁 | 任務二 (III)（加分）：100 m、1 km、10 km 條件與地平線上限 | 表 3–5、圖 4（`fig6_distance.png`）、`distance.csv`、`spherical_scan.csv` |
 | 第 7–8 頁 | 任務三 (IV)（加分）：分層誤差、256 組漏判統計與 RK4 驗證 | 圖 5–6（`fig7_error.png`、`fig8_layer_risk.png`）、表 6–8、`layer_convergence.csv`、`layer_risk_summary.csv`、`rk4_verification.csv` |
 | 第 9 頁 | 補充討論（一）：不同眼高（0.50 m vs 1.50 m）可見性分區 | 圖 7（`fig4_visibility.png`）、表 9、`visibility_map.csv` |
 | 第 10 頁 | 補充討論（二）：參數敏感度與熱層尺度 H | 表 10–11、圖 8（`fig5_sensitivity.png`）、`sensitivity.csv`、`scale_scan.csv` |
-| 第 11 頁 | 結論、模型限制、重現方式與參考資料 | 底部留白可放實拍照片、組員分工或心得 |
+| 第 11 頁 | 結論、模型限制、重現方式與參考資料 | 總結、模型限制、重現方式與參考文獻 |
 
 ## 怎麼跑程式
 
@@ -45,7 +47,3 @@ python simulate.py scale-scan --scales 0.005 0.01 0.02 0.05 0.10 0.20
 python checks/verify_unit.py
 python checks/verify_boundaries.py
 ```
-
-## 繳交前記得
-
-到 [src/deliverables.py](src/deliverables.py) 第 1 頁填上組員姓名和學號（若有需要也能在第 11 頁底部空白補放實拍對照圖、組員分工或心得），再跑一次 `python main.py` 就會更新 PDF。
