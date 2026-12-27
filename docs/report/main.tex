@@ -1,11 +1,16 @@
 \documentclass[10.5pt,a4paper,fontset=none]{ctexart}
-\usepackage[margin=1.55cm,top=1.3cm,bottom=1.55cm]{geometry}
-\usepackage{booktabs,tabularx,graphicx,amsmath,xcolor,hyperref}
+\usepackage[margin=1.55cm,top=1.55cm,bottom=1.4cm]{geometry}
+\usepackage{booktabs,tabularx,graphicx,amsmath,xcolor,hyperref,fancyhdr}
 \IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont{Noto Serif CJK TC}}{%
   \IfFontExistsTF{Microsoft JhengHei}{\setCJKmainfont{Microsoft JhengHei}}{\setCJKmainfont{FandolSong-Regular}}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3.5pt}
 \setlength{\emergencystretch}{2em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\thepage}
+\renewcommand{\headrulewidth}{0pt}
 \definecolor{navy}{HTML}{1B2A4A}
 \hypersetup{colorlinks=true,urlcolor=navy}
 \begin{document}
@@ -13,7 +18,7 @@
 {\large 普通物理期末專題：程式模擬與誤差分析}\par
 { 組員／學號：＿＿＿＿＿＿＿＿（繳交前填寫）　｜　日期：2026 年 12 月 27 日}\par
 {\large\bfseries 摘要}\par
-{ 夏天走在曬得很燙的柏油路上，常會看到遠處路面好像積了一層水。這個專題用 Python 寫光線追蹤程式來重現下現海市蜃樓。在背景氣溫 30 \ensuremath{{}^{\circ}}C、貼地空氣高 20 K、熱層厚度 2 cm、眼高 0.5 m 的設定下，我們算出臨界俯角約 0.327\ensuremath{{}^{\circ}}，最靠近眼睛的表觀積水邊緣約在 87.6 m 處；距離 280 m、高 0.65 m 的物點則會同時看到正像與下方的倒像。我們也進一步比較了不同眼高下的成像範圍、各參數對近緣的影響、遠距離時的地球曲率與氣壓效應，以及兩種垂直分層法的誤差。結果顯示，眼高從 1.5 m 降到 0.5 m 時雙像範圍增加約 68\%；10 km 遠處的路面受限於地球曲率，0.5 m 眼高看不到第一交點，且靜力氣壓差已經是平面熱層所需值的 11.9 倍；把中點常值分層改成層內線性 n\textsuperscript{2} 後，10 層的漏判從 9/14 降到 0/14，1280 層的 P95 轉向距離誤差也從 5.55 m 縮到 8.01 mm（約縮小 692 倍）。}\par
+{ 夏天走在曬得很燙的柏油路上，常會看到遠處路面好像積了一層水。這個專題用 Python 寫光線追蹤程式來重現下現海市蜃樓。在背景氣溫 30 \ensuremath{{}^{\circ}}C、貼地空氣高 20 K、熱層厚度 2 cm、眼高 0.5 m 的設定下，我們算出臨界俯角約 0.327\ensuremath{{}^{\circ}}，最靠近眼睛的表觀積水邊緣約在 87.6 m 處；距離 280 m、高 0.65 m 的物點則會同時看到正像與下方的倒像。我們也進一步比較了不同眼高下的成像範圍、各參數對近緣的影響、遠距離時的地球曲率與氣壓效應，以及兩種垂直分層法的誤差。結果顯示，眼高從 1.5 m 降到 0.5 m 時雙像範圍增加約 68\%；10 km 遠處的路面受限於地球曲率，0.5 m 眼高看不到第一交點，且靜力氣壓差已經是平面熱層所需值的 11.9 倍；把中點常值分層改成層內線性 n\textsuperscript{2} 後，10 層的漏判從 9/14 降到 0/14，1280 層 P95 轉向距離誤差也從 5.55 m 縮到 8.01 mm（縮小 692 倍）。}\par
 {\large\bfseries 作業題目對應}\par
 {\footnotesize\begin{tabularx}{\linewidth}{lXX}\toprule
 題目項目 & 說明書位置 & 我們做了什麼 \\ \midrule
@@ -27,7 +32,7 @@
 { 我們的程式主要用來重現幾何光路與數值誤差。實際在馬路上看到的水面閃爍與清晰度，還會受風、空氣對流、濕度、波長色散與路面起伏影響。}\par
 \clearpage
 {\LARGE\bfseries\color{navy} 一、空氣溫度與折射率怎麼變化（任務 II）}\par\medskip
-{ 大太陽把柏油路曬熱之後，貼近路面的空氣溫度會明顯高於上方。熱空氣分子比較疏，光走起來稍微快一點，折射率 n 比較小；光線從上方冷空氣斜斜往下進到熱空氣時，就會不斷往折射率比較大的上方彎回去。我們參考 van der Werf（2011）研究公路蜃景所使用的指數溫度模型，並把背景氣溫固定在 30 \ensuremath{{}^{\circ}}C、標準氣壓 101,325 Pa 來計算。[1,2,5]}\par
+{ 大太陽把柏油路曬熱之後，貼近路面的空氣溫度會明顯高於上方。由理想氣體密度 \ensuremath{\rho} \ensuremath{\propto} P/T 與稀薄氣體折射度 n \ensuremath{-} 1 \ensuremath{\propto} \ensuremath{\rho} 可知，熱空氣分子比較疏，光走起來稍微快一點，折射率 n 比較小；光線從上方冷空氣斜斜往下進到熱空氣時，就會不斷往折射率比較大的上方彎回去。我們參考 van der Werf（2011）研究公路蜃景所使用的指數溫度模型，並把背景氣溫固定在 30 \ensuremath{{}^{\circ}}C、標準氣壓 101,325 Pa 來計算。[1,2,5]}\par
 {\color{navy} T(z) = T\ensuremath{\infty} + \ensuremath{\Delta}T exp(\ensuremath{-}z / H)}\par
 {\color{navy} n(z) = 1 + AP / T(z)，　dn/dz = AP\ensuremath{\Delta}T exp(\ensuremath{-}z / H) / (H T\textsuperscript{2})}\par
 {\footnotesize\begin{tabularx}{\linewidth}{lXX}\toprule
@@ -44,15 +49,15 @@ R、g、R\textsubscript{a} & 6,371 km、9.80665 m/s\textsuperscript{2}、287.05 
 { 簡單對照一下論文照片：van der Werf [1] 在眼高約 1 m 的照片裡估計積水邊緣約在 160 m 附近，當時路面帶點起伏；我們用同樣 1 m 眼高代入平路基準算出來是 175.2 m，數量級很接近。}\par
 \clearpage
 {\LARGE\bfseries\color{navy} 二、光線路徑、臨界俯角與正倒像（任務 I、II）}\par\medskip
-{ 因為模型假設折射率只跟高度 z 有關，可以把空氣想像成很多片水平薄層。把司乃耳定律 n sin \ensuremath{\theta} = 常數 換成水平仰角 \ensuremath{\alpha}（\ensuremath{\theta} = 90\ensuremath{{}^{\circ}} \ensuremath{-} \ensuremath{\alpha}），會得到沿著整條光路都守恆的量 q = n(z) cos \ensuremath{\alpha}。再配上斜率關係 dz/dx = tan \ensuremath{\alpha}，對 x 微分一次就可以得到光線彎曲的微分方程。光線在最低點剛好水平（\ensuremath{\alpha} = 0），此時滿足 q = n(z\textsubscript{t})。}\par
+{ 因為模型假設折射率只跟高度 z 有關，可以把空氣想像成很多片水平薄層。把司乃耳定律 n sin \ensuremath{\theta} = 常數 換成水平仰角 \ensuremath{\alpha}（\ensuremath{\theta} = 90\ensuremath{{}^{\circ}} \ensuremath{-} \ensuremath{\alpha}），會得到沿著整條光路都守恆的量 q = n(z) cos \ensuremath{\alpha}。對 x 微分得 (dn/dz)(dz/dx) cos \ensuremath{\alpha} \ensuremath{-} n sin \ensuremath{\alpha} (d\ensuremath{\alpha}/dx) = 0，再代入 dz/dx = tan \ensuremath{\alpha} = sin \ensuremath{\alpha} / cos \ensuremath{\alpha} 即可消去 sin \ensuremath{\alpha} 與 cos \ensuremath{\alpha}，得到光線彎曲的微分方程。光線在最低點剛好水平（\ensuremath{\alpha} = 0），此時滿足 q = n(z\textsubscript{t})。}\par
 {\color{navy} dz/dx = tan \ensuremath{\alpha}，　d\ensuremath{\alpha}/dx = (1/n) (dn/dz)}\par
 {\color{navy} \ensuremath{\beta}c = arccos[n(0)/n(h\textsubscript{e})] = 2 arcsin\ensuremath{\surd}[(n(h\textsubscript{e}) \ensuremath{-} n(0))/(2 n(h\textsubscript{e}))]，　Dc = h\textsubscript{e} / tan \ensuremath{\beta}c}\par
-{ 只要俯角 0 < \ensuremath{\beta} < \ensuremath{\beta}c，往下看的光線就能在碰到路面之前轉彎往上；俯角大於 \ensuremath{\beta}c 就會直接打到地上。基準設定下，眼高 0.3、0.5、1.5 m 的表觀近緣分別約在 52.6、87.6、262.9 m。}\par
+{ 上式的 arcsin 形式是利用半角恆等式 1 \ensuremath{-} cos \ensuremath{\beta}c = 2 sin\textsuperscript{2}(\ensuremath{\beta}c/2) 改寫，用來避免 cos \ensuremath{\beta}c 非常接近 1 時的數值誤差。只要俯角 0 < \ensuremath{\beta} < \ensuremath{\beta}c，往下看的光線就能在碰到路面之前轉彎往上；俯角大於 \ensuremath{\beta}c 就會直接打到地上。基準設定下，眼高 0.3、0.5、1.5 m 的表觀近緣分別約在 52.6、87.6、262.9 m。}\par
 \centerline{\includegraphics[width=.91\linewidth]{figures/fig2_rays.png}}
 {\footnotesize 圖 2　眼高 0.5 m、H = 0.02 m 時的光線路徑。左圖固定 \ensuremath{\Delta}T = 20 K 改俯角（0.38\ensuremath{{}^{\circ}} 直接觸地）；右圖固定 0.28\ensuremath{{}^{\circ}} 改溫差（10 K 觸地）。}\par
 \centerline{\includegraphics[width=.91\linewidth]{figures/fig3_images.png}}
 {\footnotesize 圖 3　物距 280 m、物高 0.65 m 的兩條成像光路（左），以及固定 280 m 時物高對觀測仰角的關係（右）。}\par
-{ 我們利用光路可逆原理從眼睛反向射光，找出 280 m 遠、0.65 m 高的物點對應的兩個仰角：上方是直達光線形成的正像，仰角 0.03069\ensuremath{{}^{\circ}}（斜率 4.89 m/\ensuremath{{}^{\circ}}）；下方是經過熱層轉向的倒像，仰角 -0.24177\ensuremath{{}^{\circ}}（斜率 -4.53 m/\ensuremath{{}^{\circ}}）。斜率為負代表物體越高反而要往下看，所以影像是倒過來的；這道倒像最低點離地 12.66 mm，往回直線延長到路面大約落在 118.5 m。}\par
+{ 我們利用光路可逆原理從眼睛反向射光，找出 280 m 遠、0.65 m 高的物點對應的兩個仰角：上方是直達光線形成的正像，仰角 +0.03069\ensuremath{{}^{\circ}}（斜率 +4.89 m/\ensuremath{{}^{\circ}}）；下方是經過熱層轉向的倒像，仰角 -0.24177\ensuremath{{}^{\circ}}（斜率 -4.53 m/\ensuremath{{}^{\circ}}）。斜率為負代表物體越高反而要往下看，所以影像是倒過來的；這道倒像最低點離地 12.66 mm，把它的視線往回直線延長到路面 h\textsubscript{e} / tan(0.24177\ensuremath{{}^{\circ}}) 約落在 118.5 m。}\par
 \clearpage
 {\LARGE\bfseries\color{navy} 三、不同眼高下的成像區域比較}\par\medskip
 { 只看 280 m 一個點還不足以回答「為什麼蹲低看海市蜃樓特別明顯？」以及「為什麼遠處貼近路面的東西有時好像不見了？」。所以我們把物距從 60 m 掃到 650 m（60 格）、物高從 0.05 m 掃到 1.50 m（59 格），用四階 Runge–Kutta 同時追蹤一整束光線，畫出眼高 0.50 m 與 1.50 m 的成像分區圖（共 7,080 格）。}\par
@@ -71,9 +76,9 @@ R、g、R\textsubscript{a} & 6,371 km、9.80665 m/s\textsuperscript{2}、287.05 
 { 這邊判斷的是幾何上「有沒有光線連過來」，實際用肉眼或相機看不看得清楚，還是會受到亮度對比、解析度和熱空氣擾動的影響。}\par
 \clearpage
 {\LARGE\bfseries\color{navy} 四、哪些因素最影響海市蜃樓近緣？}\par\medskip
-{ 我們想知道眼高 h\textsubscript{e}、地面溫差 \ensuremath{\Delta}T、熱層尺度 H、背景氣溫 T\ensuremath{\infty} 與氣壓 P\textsubscript{0} 當中，到底是誰最左右積水近緣的距離。因為基準設定 h\textsubscript{e} \ensuremath{\gg} H（0.50 m 是 0.02 m 的 25 倍），在俯角很小時可以近似成 Dc \ensuremath{\approx} h\textsubscript{e} / \ensuremath{\surd}(2\ensuremath{\Delta}n/n)。用大一微積分對數全微分估算一下：}\par
+{ 我們想知道眼高 h\textsubscript{e}、地面溫差 \ensuremath{\Delta}T、熱層尺度 H、背景氣溫 T\ensuremath{\infty} 與氣壓 P\textsubscript{0} 當中，到底是誰最左右積水近緣的距離。因為基準設定 h\textsubscript{e} \ensuremath{\gg} H（0.50 m 是 0.02 m 的 25 倍），眼高處氣溫已接近 T\ensuremath{\infty}，兩端折射率差 \ensuremath{\Delta}n \ensuremath{\approx} (AP / T\ensuremath{\infty}\textsuperscript{2}) \ensuremath{\Delta}T 與 \ensuremath{\Delta}T 近似成正比；俯角很小時 Dc \ensuremath{\approx} h\textsubscript{e} / \ensuremath{\surd}(2\ensuremath{\Delta}n/n)，用大一微積分對數全微分估算一下：}\par
 {\color{navy} \ensuremath{\delta}Dc / Dc \ensuremath{\approx} \ensuremath{\delta}h\textsubscript{e} / h\textsubscript{e} \ensuremath{-} (1/2) \ensuremath{\delta}(\ensuremath{\Delta}T) / \ensuremath{\Delta}T}\par
-{ 意思是近緣大致和眼高成正比，對地面溫差則是 \ensuremath{-}1/2 次方關係；如果溫差多 10\%，近緣會往近處移約 5\%。下面我們一次只微調一個參數，算它對基準近緣的影響範圍：}\par
+{ 意思是近緣大致和眼高成正比，對地面溫差則是 \ensuremath{-}1/2 次方關係；如果溫差多 10\%，近緣會往近處移約 5\%。下面我們一次只微調一個參數，並順便加入實際量角時的讀值誤差（俯角 \ensuremath{\pm}0.01\ensuremath{{}^{\circ}}，依 \ensuremath{\delta}Dc \ensuremath{\approx} \ensuremath{-}Dc\textsuperscript{2} \ensuremath{\delta}\ensuremath{\beta} / h\textsubscript{e} 會被放大成距離誤差）：}\par
 {\footnotesize\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr}\toprule
 參數 & 基準值 & 微調範圍 & 近緣下界 (m) & 近緣上界 (m) & 變化寬度 (m) \\ \midrule
 眼高 h\textsubscript{e} & 0.50 m & \ensuremath{\pm}0.01 m (\ensuremath{\pm}2.0\%) & 85.871 & 89.376 & 3.505 \\
@@ -99,7 +104,7 @@ R、g、R\textsubscript{a} & 6,371 km、9.80665 m/s\textsuperscript{2}、287.05 
 { 從表 3 跟表 4 可以看到一個很有趣的差別：在 H 還遠小於眼高時，把它微調 \ensuremath{\pm}20\%，近緣變化不到 0.001 m，看起來好像沒影響；但如果從圖 5 右圖把 H 由 0.005 m 增厚到 0.20 m，同樣 0.28\ensuremath{{}^{\circ}} 光線的轉向高度卻從 1.64 mm 升到 41.92 mm，轉向距離也從 103.4 m 變到 142.2 m，會直接影響遠景能不能看到倒像。}\par
 \clearpage
 {\LARGE\bfseries\color{navy} 五、100 m、1 km、10 km 外的條件（任務二 III）}\par\medskip
-{ 固定背景 30 \ensuremath{{}^{\circ}}C、P\textsubscript{0} = 101,325 Pa 與 H = 0.02 m，我們用表觀路面交點 D 反推需要的地面溫差 \ensuremath{\Delta}T。除了剛好擦地 z\textsubscript{t} = 0 的極限，也另外算了一組離地 5 mm 轉向的案例。平面模型直接解 n(z\textsubscript{t}) = n(h\textsubscript{e}) cos \ensuremath{\beta}；球面模型則設 \ensuremath{\phi} = D/R、r = R + z，加上靜力大氣壓強公式，改用守恆量 Q(z) cos \ensuremath{\alpha} = q（其中 Q(z) = n(z)(1 + z/R)）：}\par
+{ 固定背景 30 \ensuremath{{}^{\circ}}C、P\textsubscript{0} = 101,325 Pa 與 H = 0.02 m，我們用表觀路面交點 D 反推需要的地面溫差 \ensuremath{\Delta}T。除了剛好擦地 z\textsubscript{t} = 0 的極限，也另外算了一組離地 5 mm 轉向的案例。平面模型直接解 n(z\textsubscript{t}) = n(h\textsubscript{e}) cos \ensuremath{\beta}；球面模型則設 \ensuremath{\phi} = D/R、r = R + z，加上靜力大氣壓強公式，由球對稱守恆量 n(r) r cos \ensuremath{\alpha} = 常數兩邊同除以 R，改寫成 Q(z) cos \ensuremath{\alpha} = q（其中 Q(z) = n(z)(1 + z/R)）：}\par
 {\color{navy} P(z) = P\textsubscript{0} exp[\ensuremath{-}(g / R\textsubscript{a}) \ensuremath{\int}\textsubscript{0}\textsuperscript{z} dz\ensuremath{\prime} / T(z\ensuremath{\prime})]，　tan \ensuremath{\beta} = [h\textsubscript{e} + R(1 \ensuremath{-} cos \ensuremath{\phi})] / (R sin \ensuremath{\phi})}\par
 {\footnotesize\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr}\toprule
 路面 & 表觀距離 & 眼高 & 俯角 & 擦地 \ensuremath{\Delta}T & 5 mm \ensuremath{\Delta}T & 5 mm 轉向距離 \\ \midrule
@@ -111,7 +116,7 @@ R、g、R\textsubscript{a} & 6,371 km、9.80665 m/s\textsuperscript{2}、287.05 
 球面 & 10,000 m & 0.5 m & — & — & — & 超過地平線 \\
 球面 & 10,000 m & 20 m & 0.15956\ensuremath{{}^{\circ}} & 1.5412 K & 1.9799 K & 9,071.9 m \\
 \bottomrule\end{tabular*}}\par
-{\footnotesize 表 5　平面與球面模型反推 100 m、1 km、10 km 的結果（共 14 組）。最右欄為光路最低點距離，表觀距離 D 在第二欄。}\par
+{\footnotesize 表 5　平面與球面模型反推 100 m、1 km、10 km 的結果（共 14 組，10 km 改用眼高 20 m 的原因見下一節）。最右欄為光路最低點距離，表觀距離 D 在第二欄。}\par
 {\large\bfseries 為什麼遠距離不能只用平面等壓模型？}\par
 { 把距離從 100 m 拉到 10 km，俯角 \ensuremath{\beta} 縮小一百倍，平面模型算出來的所需折射率差 \ensuremath{\Delta}n \ensuremath{\approx} 2 n sin\textsuperscript{2}(\ensuremath{\beta}/2) 則縮小一萬倍。可是空氣壓強本來就會隨高度變小（0.5 m 的靜力壓差會讓光線略微往下彎，跟蜃景相反）。下表把兩者拿來直接比較：}\par
 {\footnotesize\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr}\toprule
@@ -138,7 +143,7 @@ R、g、R\textsubscript{a} & 6,371 km、9.80665 m/s\textsuperscript{2}、287.05 
 { 不過實務上要注意兩點：第一，看 100 m 這麼近時，如果眼高超過 1 m，需要超過 70 K 的溫差才能轉向，一般馬路很難達到；第二，公里尺度的模擬雖然溫差需求不高，但現實中很難維持好幾公里都平坦、無風又溫度均勻，所以遠距蜃景比較常出現在海面或大型機場跑道上。}\par
 \clearpage
 {\LARGE\bfseries\color{navy} 七、分層計算誤差與改善證明（任務三 IV）}\par\medskip
-{ 把高度 0 到 0.50 m 均分成 N = 10–1280 層，用眼高 0.50 m、俯角 0.28\ensuremath{{}^{\circ}}、\ensuremath{\Delta}T = 20 K 測試兩種分層方法。我們先做變數代換 z = z\textsubscript{t} + u\textsuperscript{2} 消去轉向點的平方根奇異性，再用 8192 格 Simpson 積分算出精確參考解：z\textsubscript{t} = 6.547906 mm、x\textsubscript{t} = 106.839773 m（和 4096 格的結果相差不到 10\textsuperscript{\ensuremath{-}}\textsuperscript{8} m）。}\par
+{ 把高度 0 到 0.50 m 均分成 N = 10–1280 層，用眼高 0.50 m、俯角 0.28\ensuremath{{}^{\circ}}、\ensuremath{\Delta}T = 20 K 測試兩種分層方法。因為靠近轉向點時 n\textsuperscript{2} \ensuremath{-} q\textsuperscript{2} \ensuremath{\propto} (z \ensuremath{-} z\textsubscript{t}) = u\textsuperscript{2}，我們做變數代換 z = z\textsubscript{t} + u\textsuperscript{2} 後分母開根號的 u 剛好和 dz = 2u du 約掉，消除奇異點，再用 8192 格 Simpson 積分算出精確參考解：z\textsubscript{t} = 6.547906 mm、x\textsubscript{t} = 106.839773 m（和 4096 格的結果相差不到 10\textsuperscript{\ensuremath{-}}\textsuperscript{8} m）。}\par
 { 舊的中點常值法把每一層當成均勻空氣，轉向只能卡在層與層的邊界；只要層切得比熱層厚，光線甚至會漏判轉向直接撞地。改成層內線性 n\textsuperscript{2} 法後，每一層端點的 n\textsuperscript{2} 用直線連接，轉向可以發生在層中間，而且這層的水平距離剛好有精確的積分公式：}\par
 {\color{navy} \ensuremath{\Delta}x = 2 q \ensuremath{\Delta}z / [\ensuremath{\surd}(n上\textsuperscript{2} \ensuremath{-} q\textsuperscript{2}) + \ensuremath{\surd}(n下\textsuperscript{2} \ensuremath{-} q\textsuperscript{2})]}\par
 \centerline{\includegraphics[width=.91\linewidth]{figures/fig7_error.png}}
@@ -162,7 +167,7 @@ R、g、R\textsubscript{a} & 6,371 km、9.80665 m/s\textsuperscript{2}、287.05 
 640 & 0/14 & 0.8901 & 7.163 & 0/14 & 0.005828 & 0.0361 \\
 1280 & 0/14 & 0.5952 & 5.548 & 0/14 & 0.002096 & 0.008013 \\
 \bottomrule\end{tabular*}}\par
-{\footnotesize 表 9　多角度分層統計摘要（兩種方法都沒有把觸地對照誤判為轉向）。1280 層時兩邊皆成功找出 14 條轉向，P95 誤差縮小約 692 倍。}\par
+{\footnotesize 表 9　多角度分層統計摘要（兩種方法都沒有把觸地對照誤判為轉向）。P95 為第 95 百分位數，代表各角度中偏極端的誤差水準；1280 層時兩邊皆成功找出 14 條轉向，P95 誤差縮小約 692 倍。}\par
 \clearpage
 {\LARGE\bfseries\color{navy} 八、程式驗證、結論與參考資料}\par\medskip
 {\large\bfseries 用已知解析解驗證 RK4 積分器}\par

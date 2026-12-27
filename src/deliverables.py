@@ -94,7 +94,7 @@ def report_pages(
             ("subtitle", "普通物理期末專題：程式模擬與誤差分析"),
             ("p", "組員／學號：＿＿＿＿＿＿＿＿（繳交前填寫）　｜　日期：2026 年 12 月 27 日"),
             ("h", "摘要"),
-            ("p", f"夏天走在曬得很燙的柏油路上，常會看到遠處路面好像積了一層水。這個專題用 Python 寫光線追蹤程式來重現下現海市蜃樓。在背景氣溫 30 °C、貼地空氣高 20 K、熱層厚度 2 cm、眼高 0.5 m 的設定下，我們算出臨界俯角約 {degrees(beta):.3f}°，最靠近眼睛的表觀積水邊緣約在 {edge:.1f} m 處；距離 280 m、高 0.65 m 的物點則會同時看到正像與下方的倒像。我們也進一步比較了不同眼高下的成像範圍、各參數對近緣的影響、遠距離時的地球曲率與氣壓效應，以及兩種垂直分層法的誤差。結果顯示，眼高從 1.5 m 降到 0.5 m 時雙像範圍增加約 {double_gain_pct}%；10 km 遠處的路面受限於地球曲率，0.5 m 眼高看不到第一交點，且靜力氣壓差已經是平面熱層所需值的 {hydro_comp[-1]['hydro_over_req']:.1f} 倍；把中點常值分層改成層內線性 n² 後，10 層的漏判從 {mid_10[2]}/14 降到 0/14，1280 層的 P95 轉向距離誤差也從 {mid_1280[6]:.2f} m 縮到 {lin_1280[6]*1000:.2f} mm（約縮小 {p95_ratio} 倍）。"),
+            ("p", f"夏天走在曬得很燙的柏油路上，常會看到遠處路面好像積了一層水。這個專題用 Python 寫光線追蹤程式來重現下現海市蜃樓。在背景氣溫 30 °C、貼地空氣高 20 K、熱層厚度 2 cm、眼高 0.5 m 的設定下，我們算出臨界俯角約 {degrees(beta):.3f}°，最靠近眼睛的表觀積水邊緣約在 {edge:.1f} m 處；距離 280 m、高 0.65 m 的物點則會同時看到正像與下方的倒像。我們也進一步比較了不同眼高下的成像範圍、各參數對近緣的影響、遠距離時的地球曲率與氣壓效應，以及兩種垂直分層法的誤差。結果顯示，眼高從 1.5 m 降到 0.5 m 時雙像範圍增加約 {double_gain_pct}%；10 km 遠處的路面受限於地球曲率，0.5 m 眼高看不到第一交點，且靜力氣壓差已經是平面熱層所需值的 {hydro_comp[-1]['hydro_over_req']:.1f} 倍；把中點常值分層改成層內線性 n² 後，10 層的漏判從 {mid_10[2]}/14 降到 0/14，1280 層 P95 轉向距離誤差也從 {mid_1280[6]:.2f} m 縮到 {lin_1280[6]*1000:.2f} mm（縮小 {p95_ratio} 倍）。"),
             ("h", "作業題目對應"),
             ("table", [
                 ("題目項目", "說明書位置", "我們做了什麼"),
@@ -102,13 +102,13 @@ def report_pages(
                 ("任務 (II)：折射率與成像條件", "第 2–4 頁（圖 1, 3, 4）", "建立乾空氣 n(z) 剖面，算出臨界俯角、正倒雙像與不同眼高的可見分區"),
                 ("任務二 (III)：100 m、1 km、10 km", "第 6–7 頁（表 5–7, 圖 6）", "反推平面與球面條件，比較靜力氣壓量級與地球地平線上限"),
                 ("任務三 (IV)：計算誤差與改善", "第 8–9 頁（圖 7–8, 表 8–10）", "比較中點常值與層內線性 n²、做多角度漏判統計並用解析解驗證 RK4"),
-            ], (0.29, 0.27, 0.44)),
+            ], (0.33, 0.26, 0.41)),
             ("h", "座標與三個容易搞混的距離"),
             ("p", "我們把眼睛放在 (0, hₑ)，x 軸水平朝遠方，z 軸垂直向上，路面設在 z = 0。仰角 α 從水平線算起，往上為正；俯角 β = −α。為了避免計算時把不同距離混在一起，報告裡分開記錄三個量：物距 xₛ（物體實際距離）、轉向距離 xₜ（彎曲光線最低點的位置），以及表觀距離 D（眼睛沿視線畫直線往回延伸，第一次撞到路面的距離）。球面模型中，水平距離改以地表弧長 Rφ 表示。"),
             ("p", "我們的程式主要用來重現幾何光路與數值誤差。實際在馬路上看到的水面閃爍與清晰度，還會受風、空氣對流、濕度、波長色散與路面起伏影響。"),
         ]),
         ("一、空氣溫度與折射率怎麼變化（任務 II）", [
-            ("p", "大太陽把柏油路曬熱之後，貼近路面的空氣溫度會明顯高於上方。熱空氣分子比較疏，光走起來稍微快一點，折射率 n 比較小；光線從上方冷空氣斜斜往下進到熱空氣時，就會不斷往折射率比較大的上方彎回去。我們參考 van der Werf（2011）研究公路蜃景所使用的指數溫度模型，並把背景氣溫固定在 30 °C、標準氣壓 101,325 Pa 來計算。[1,2,5]"),
+            ("p", "大太陽把柏油路曬熱之後，貼近路面的空氣溫度會明顯高於上方。由理想氣體密度 ρ ∝ P/T 與稀薄氣體折射度 n − 1 ∝ ρ 可知，熱空氣分子比較疏，光走起來稍微快一點，折射率 n 比較小；光線從上方冷空氣斜斜往下進到熱空氣時，就會不斷往折射率比較大的上方彎回去。我們參考 van der Werf（2011）研究公路蜃景所使用的指數溫度模型，並把背景氣溫固定在 30 °C、標準氣壓 101,325 Pa 來計算。[1,2,5]"),
             ("eq", "T(z) = T∞ + ΔT exp(−z / H)"),
             ("eq", "n(z) = 1 + AP / T(z)，　dn/dz = APΔT exp(−z / H) / (H T²)"),
             ("table", [
@@ -125,15 +125,15 @@ def report_pages(
             ("p", f"簡單對照一下論文照片：van der Werf [1] 在眼高約 1 m 的照片裡估計積水邊緣約在 160 m 附近，當時路面帶點起伏；我們用同樣 1 m 眼高代入平路基準算出來是 {edge_10:.1f} m，數量級很接近。"),
         ]),
         ("二、光線路徑、臨界俯角與正倒像（任務 I、II）", [
-            ("p", "因為模型假設折射率只跟高度 z 有關，可以把空氣想像成很多片水平薄層。把司乃耳定律 n sin θ = 常數 換成水平仰角 α（θ = 90° − α），會得到沿著整條光路都守恆的量 q = n(z) cos α。再配上斜率關係 dz/dx = tan α，對 x 微分一次就可以得到光線彎曲的微分方程。光線在最低點剛好水平（α = 0），此時滿足 q = n(zₜ)。"),
+            ("p", "因為模型假設折射率只跟高度 z 有關，可以把空氣想像成很多片水平薄層。把司乃耳定律 n sin θ = 常數 換成水平仰角 α（θ = 90° − α），會得到沿著整條光路都守恆的量 q = n(z) cos α。對 x 微分得 (dn/dz)(dz/dx) cos α − n sin α (dα/dx) = 0，再代入 dz/dx = tan α = sin α / cos α 即可消去 sin α 與 cos α，得到光線彎曲的微分方程。光線在最低點剛好水平（α = 0），此時滿足 q = n(zₜ)。"),
             ("eq", "dz/dx = tan α，　dα/dx = (1/n) (dn/dz)"),
             ("eq", "βc = arccos[n(0)/n(hₑ)] = 2 arcsin√[(n(hₑ) − n(0))/(2 n(hₑ))]，　Dc = hₑ / tan βc"),
-            ("p", f"只要俯角 0 < β < βc，往下看的光線就能在碰到路面之前轉彎往上；俯角大於 βc 就會直接打到地上。基準設定下，眼高 0.3、0.5、1.5 m 的表觀近緣分別約在 {edge_03:.1f}、{edge:.1f}、{edge_15:.1f} m。"),
+            ("p", f"上式的 arcsin 形式是利用半角恆等式 1 − cos βc = 2 sin²(βc/2) 改寫，用來避免 cos βc 非常接近 1 時的數值誤差。只要俯角 0 < β < βc，往下看的光線就能在碰到路面之前轉彎往上；俯角大於 βc 就會直接打到地上。基準設定下，眼高 0.3、0.5、1.5 m 的表觀近緣分別約在 {edge_03:.1f}、{edge:.1f}、{edge_15:.1f} m。"),
             ("fig", "fig2_rays.png"),
             ("caption", "圖 2　眼高 0.5 m、H = 0.02 m 時的光線路徑。左圖固定 ΔT = 20 K 改俯角（0.38° 直接觸地）；右圖固定 0.28° 改溫差（10 K 觸地）。"),
             ("fig", "fig3_images.png"),
             ("caption", "圖 3　物距 280 m、物高 0.65 m 的兩條成像光路（左），以及固定 280 m 時物高對觀測仰角的關係（右）。"),
-            ("p", f"我們利用光路可逆原理從眼睛反向射光，找出 280 m 遠、0.65 m 高的物點對應的兩個仰角：上方是直達光線形成的正像，仰角 {(-direct[3]):.5f}°（斜率 {direct[4]:.2f} m/°）；下方是經過熱層轉向的倒像，仰角 {(-inverse[3]):.5f}°（斜率 {inverse[4]:.2f} m/°）。斜率為負代表物體越高反而要往下看，所以影像是倒過來的；這道倒像最低點離地 {inverse[5]*1000:.2f} mm，往回直線延長到路面大約落在 {near:.1f} m。"),
+            ("p", f"我們利用光路可逆原理從眼睛反向射光，找出 280 m 遠、0.65 m 高的物點對應的兩個仰角：上方是直達光線形成的正像，仰角 {(-direct[3]):+.5f}°（斜率 {direct[4]:+.2f} m/°）；下方是經過熱層轉向的倒像，仰角 {(-inverse[3]):+.5f}°（斜率 {inverse[4]:+.2f} m/°）。斜率為負代表物體越高反而要往下看，所以影像是倒過來的；這道倒像最低點離地 {inverse[5]*1000:.2f} mm，把它的視線往回直線延長到路面 hₑ / tan({inverse[3]:.5f}°) 約落在 {near:.1f} m。"),
         ]),
         ("三、不同眼高下的成像區域比較", [
             ("p", "只看 280 m 一個點還不足以回答「為什麼蹲低看海市蜃樓特別明顯？」以及「為什麼遠處貼近路面的東西有時好像不見了？」。所以我們把物距從 60 m 掃到 650 m（60 格）、物高從 0.05 m 掃到 1.50 m（59 格），用四階 Runge–Kutta 同時追蹤一整束光線，畫出眼高 0.50 m 與 1.50 m 的成像分區圖（共 7,080 格）。"),
@@ -152,9 +152,9 @@ def report_pages(
             ("p", "這邊判斷的是幾何上「有沒有光線連過來」，實際用肉眼或相機看不看得清楚，還是會受到亮度對比、解析度和熱空氣擾動的影響。"),
         ]),
         ("四、哪些因素最影響海市蜃樓近緣？", [
-            ("p", "我們想知道眼高 hₑ、地面溫差 ΔT、熱層尺度 H、背景氣溫 T∞ 與氣壓 P₀ 當中，到底是誰最左右積水近緣的距離。因為基準設定 hₑ ≫ H（0.50 m 是 0.02 m 的 25 倍），在俯角很小時可以近似成 Dc ≈ hₑ / √(2Δn/n)。用大一微積分對數全微分估算一下："),
+            ("p", "我們想知道眼高 hₑ、地面溫差 ΔT、熱層尺度 H、背景氣溫 T∞ 與氣壓 P₀ 當中，到底是誰最左右積水近緣的距離。因為基準設定 hₑ ≫ H（0.50 m 是 0.02 m 的 25 倍），眼高處氣溫已接近 T∞，兩端折射率差 Δn ≈ (AP / T∞²) ΔT 與 ΔT 近似成正比；俯角很小時 Dc ≈ hₑ / √(2Δn/n)，用大一微積分對數全微分估算一下："),
             ("eq", "δDc / Dc ≈ δhₑ / hₑ − (1/2) δ(ΔT) / ΔT"),
-            ("p", "意思是近緣大致和眼高成正比，對地面溫差則是 −1/2 次方關係；如果溫差多 10%，近緣會往近處移約 5%。下面我們一次只微調一個參數，算它對基準近緣的影響範圍："),
+            ("p", "意思是近緣大致和眼高成正比，對地面溫差則是 −1/2 次方關係；如果溫差多 10%，近緣會往近處移約 5%。下面我們一次只微調一個參數，並順便加入實際量角時的讀值誤差（俯角 ±0.01°，依 δDc ≈ −Dc² δβ / hₑ 會被放大成距離誤差）："),
             ("table", [
                 ("參數", "基準值", "微調範圍", "近緣下界 (m)", "近緣上界 (m)", "變化寬度 (m)"),
                 *((r[0], r[1], r[2], f"{r[3]:.3f}", f"{r[5]:.3f}", f"{r[6]:.3f}" if r[6] >= 0.001 else "< 0.001")
@@ -172,10 +172,10 @@ def report_pages(
             ("p", f"從表 3 跟表 4 可以看到一個很有趣的差別：在 H 還遠小於眼高時，把它微調 ±20%，近緣變化不到 {max(h_sens[6], 0.001):.3f} m，看起來好像沒影響；但如果從圖 5 右圖把 H 由 0.005 m 增厚到 0.20 m，同樣 0.28° 光線的轉向高度卻從 {scale_rows[0][4]:.2f} mm 升到 {scale_rows[-1][4]:.2f} mm，轉向距離也從 {scale_rows[0][5]:.1f} m 變到 {scale_rows[-1][5]:.1f} m，會直接影響遠景能不能看到倒像。"),
         ]),
         ("五、100 m、1 km、10 km 外的條件（任務二 III）", [
-            ("p", "固定背景 30 °C、P₀ = 101,325 Pa 與 H = 0.02 m，我們用表觀路面交點 D 反推需要的地面溫差 ΔT。除了剛好擦地 zₜ = 0 的極限，也另外算了一組離地 5 mm 轉向的案例。平面模型直接解 n(zₜ) = n(hₑ) cos β；球面模型則設 φ = D/R、r = R + z，加上靜力大氣壓強公式，改用守恆量 Q(z) cos α = q（其中 Q(z) = n(z)(1 + z/R)）："),
+            ("p", "固定背景 30 °C、P₀ = 101,325 Pa 與 H = 0.02 m，我們用表觀路面交點 D 反推需要的地面溫差 ΔT。除了剛好擦地 zₜ = 0 的極限，也另外算了一組離地 5 mm 轉向的案例。平面模型直接解 n(zₜ) = n(hₑ) cos β；球面模型則設 φ = D/R、r = R + z，加上靜力大氣壓強公式，由球對稱守恆量 n(r) r cos α = 常數兩邊同除以 R，改寫成 Q(z) cos α = q（其中 Q(z) = n(z)(1 + z/R)）："),
             ("eq", "P(z) = P₀ exp[−(g / Rₐ) ∫₀ᶻ dz′ / T(z′)]，　tan β = [hₑ + R(1 − cos φ)] / (R sin φ)"),
             ("table", table_distance(distances), (0.10, 0.15, 0.09, 0.14, 0.15, 0.16, 0.21)),
-            ("caption", "表 5　平面與球面模型反推 100 m、1 km、10 km 的結果（共 14 組）。最右欄為光路最低點距離，表觀距離 D 在第二欄。"),
+            ("caption", "表 5　平面與球面模型反推 100 m、1 km、10 km 的結果（共 14 組，10 km 改用眼高 20 m 的原因見下一節）。最右欄為光路最低點距離，表觀距離 D 在第二欄。"),
             ("h", "為什麼遠距離不能只用平面等壓模型？"),
             ("p", "把距離從 100 m 拉到 10 km，俯角 β 縮小一百倍，平面模型算出來的所需折射率差 Δn ≈ 2 n sin²(β/2) 則縮小一萬倍。可是空氣壓強本來就會隨高度變小（0.5 m 的靜力壓差會讓光線略微往下彎，跟蜃景相反）。下表把兩者拿來直接比較："),
             ("table", [
@@ -202,7 +202,7 @@ def report_pages(
             ("p", "不過實務上要注意兩點：第一，看 100 m 這麼近時，如果眼高超過 1 m，需要超過 70 K 的溫差才能轉向，一般馬路很難達到；第二，公里尺度的模擬雖然溫差需求不高，但現實中很難維持好幾公里都平坦、無風又溫度均勻，所以遠距蜃景比較常出現在海面或大型機場跑道上。"),
         ]),
         ("七、分層計算誤差與改善證明（任務三 IV）", [
-            ("p", f"把高度 0 到 0.50 m 均分成 N = 10–1280 層，用眼高 0.50 m、俯角 0.28°、ΔT = 20 K 測試兩種分層方法。我們先做變數代換 z = zₜ + u² 消去轉向點的平方根奇異性，再用 8192 格 Simpson 積分算出精確參考解：zₜ = {linear[7]*1000:.6f} mm、xₜ = {linear[8]:.6f} m（和 4096 格的結果相差不到 10⁻⁸ m）。"),
+            ("p", f"把高度 0 到 0.50 m 均分成 N = 10–1280 層，用眼高 0.50 m、俯角 0.28°、ΔT = 20 K 測試兩種分層方法。因為靠近轉向點時 n² − q² ∝ (z − zₜ) = u²，我們做變數代換 z = zₜ + u² 後分母開根號的 u 剛好和 dz = 2u du 約掉，消除奇異點，再用 8192 格 Simpson 積分算出精確參考解：zₜ = {linear[7]*1000:.6f} mm、xₜ = {linear[8]:.6f} m（和 4096 格的結果相差不到 10⁻⁸ m）。"),
             ("p", "舊的中點常值法把每一層當成均勻空氣，轉向只能卡在層與層的邊界；只要層切得比熱層厚，光線甚至會漏判轉向直接撞地。改成層內線性 n² 法後，每一層端點的 n² 用直線連接，轉向可以發生在層中間，而且這層的水平距離剛好有精確的積分公式："),
             ("eq", "Δx = 2 q Δz / [√(n上² − q²) + √(n下² − q²)]"),
             ("fig", "fig7_error.png"),
@@ -222,7 +222,7 @@ def report_pages(
                 *((str(a[1]), f"{a[2]}/14", f"{a[5]:.4g}", f"{a[6]:.4g}", f"{b[2]}/14", f"{b[5]:.4g}", f"{b[6]:.4g}")
                   for a, b in zip(risk_summary[:8], risk_summary[8:])),
             ], (0.12, 0.13, 0.16, 0.15, 0.13, 0.16, 0.15)),
-            ("caption", f"表 9　多角度分層統計摘要（兩種方法都沒有把觸地對照誤判為轉向）。1280 層時兩邊皆成功找出 14 條轉向，P95 誤差縮小約 {p95_ratio} 倍。"),
+            ("caption", f"表 9　多角度分層統計摘要（兩種方法都沒有把觸地對照誤判為轉向）。P95 為第 95 百分位數，代表各角度中偏極端的誤差水準；1280 層時兩邊皆成功找出 14 條轉向，P95 誤差縮小約 {p95_ratio} 倍。"),
         ]),
         ("八、程式驗證、結論與參考資料", [
             ("h", "用已知解析解驗證 RK4 積分器"),
@@ -250,17 +250,34 @@ def report_pages(
     ]
 
 
+def _register_report_fonts():
+    """Register serif body font (matching academic booktabs style) and bold heading font."""
+    font_dir = Path(font_path()).parent
+    pdfmetrics.registerFont(TTFont("HeadingBold", font_path(True)))
+    candidates = (
+        ("ReportSerif", font_dir / "NotoSerifTC-VF.ttf", None, True),
+        ("ReportSerif", font_dir / "mingliu.ttc", 1, False),
+        ("ReportSerif", Path(font_path()), None, False),
+    )
+    for name, path, sub_idx, full_math in candidates:
+        if path.exists():
+            font = TTFont(name, str(path)) if sub_idx is None else TTFont(name, str(path), subfontIndex=sub_idx)
+            pdfmetrics.registerFont(font)
+            return name, "HeadingBold", full_math
+    return "HeadingBold", "HeadingBold", False
+
+
 def report_pdf(path, pages, figures):
-    pdfmetrics.registerFont(TTFont("JhengHei", font_path()))
-    pdfmetrics.registerFont(TTFont("JhengHeiBold", font_path(True)))
+    body_font, heading_font, full_math = _register_report_fonts()
+    ink = colors.HexColor("#111111")
     styles = {
-        "title": ParagraphStyle("Title", fontName="JhengHeiBold", fontSize=20.5, leading=26.5, spaceAfter=7, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
-        "subtitle": ParagraphStyle("Subtitle", fontName="JhengHei", fontSize=12.5, leading=17.5, spaceAfter=5, wordWrap="CJK", textColor=colors.HexColor(TEAL)),
-        "p": ParagraphStyle("Body", fontName="JhengHei", fontSize=9.7, leading=14.4, spaceAfter=5, wordWrap="CJK"),
-        "h": ParagraphStyle("Heading", fontName="JhengHeiBold", fontSize=11.8, leading=16.5, spaceBefore=5, spaceAfter=3, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
-        "eq": ParagraphStyle("Equation", fontName="JhengHei", fontSize=10.6, leading=15.5, spaceBefore=1, spaceAfter=5, leftIndent=14, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
-        "caption": ParagraphStyle("Caption", fontName="JhengHei", fontSize=8.4, leading=12.0, spaceAfter=5, wordWrap="CJK", textColor=colors.HexColor(MUTED)),
-        "ref": ParagraphStyle("Reference", fontName="JhengHei", fontSize=8.5, leading=12.2, spaceAfter=3, wordWrap="CJK", textColor=colors.HexColor(TEAL)),
+        "title": ParagraphStyle("Title", fontName=heading_font, fontSize=19.5, leading=26, spaceAfter=8, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
+        "subtitle": ParagraphStyle("Subtitle", fontName=body_font, fontSize=12.0, leading=17, spaceAfter=5, wordWrap="CJK", textColor=colors.HexColor(TEAL)),
+        "p": ParagraphStyle("Body", fontName=body_font, fontSize=9.8, leading=15.0, spaceAfter=5, wordWrap="CJK", textColor=ink),
+        "h": ParagraphStyle("Heading", fontName=heading_font, fontSize=11.6, leading=16.5, spaceBefore=6, spaceAfter=3, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
+        "eq": ParagraphStyle("Equation", fontName=body_font, fontSize=10.3, leading=15.5, spaceBefore=2, spaceAfter=5, leftIndent=0, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
+        "caption": ParagraphStyle("Caption", fontName=body_font, fontSize=8.5, leading=12.2, spaceBefore=2, spaceAfter=5, wordWrap="CJK", textColor=colors.HexColor(MUTED)),
+        "ref": ParagraphStyle("Reference", fontName=body_font, fontSize=8.6, leading=12.6, spaceAfter=3, wordWrap="CJK", textColor=colors.HexColor(TEAL)),
     }
     body = []
     width = 505
@@ -269,13 +286,14 @@ def report_pdf(path, pages, figures):
     sup_map = str.maketrans("⁻¹²³⁴⁵⁶⁷⁸⁹⁰ᶻ", "-1234567890z")
 
     def markup(value):
-        value = (
-            value.replace("−", "-")
-            .replace("≤", "≦")
-            .replace("≥", "≧")
-            .replace("≈", "≒")
-            .replace("≫", " >> ")
-        )
+        if not full_math:
+            value = (
+                value.replace("−", "-")
+                .replace("≤", "≦")
+                .replace("≥", "≧")
+                .replace("≈", "≒")
+                .replace("≫", " >> ")
+            )
         value = escape(value)
         value = re.sub("[₀₁₂₃₄₅₆₇₈₉ₐₑₛₜₕᶜ]+", lambda m: f"<sub>{m[0].translate(sub_map)}</sub>", value)
         value = re.sub("[⁻¹²³⁴⁵⁶⁷⁸⁹⁰ᶻ]+", lambda m: f"<super>{m[0].translate(sup_map)}</super>", value)
@@ -291,7 +309,7 @@ def report_pdf(path, pages, figures):
                 value = block[1]
                 location = str(figures / value)
                 pixelw, pixelh = ImageReader(location).getSize()
-                img_w = 368 if page_idx == 7 else 470
+                img_w = 326 if page_idx == 7 else 468
                 image = Image(location, width=img_w, height=img_w * pixelh / pixelw)
                 body.extend((image, Spacer(1, 2)))
                 continue
@@ -310,25 +328,27 @@ def report_pdf(path, pages, figures):
                     cells = []
                     for col_idx, cell in enumerate(values):
                         style = ParagraphStyle(
-                            "Cell", fontName="JhengHeiBold" if row_idx == 0 else "JhengHei",
-                            fontSize=8.2 if count >= 6 else 8.7, leading=11.4, wordWrap="CJK",
-                            textColor=colors.HexColor(NAVY),
+                            "Cell", fontName=body_font,
+                            fontSize=8.2 if (count >= 6 and page_idx == 7) else (8.3 if count >= 6 else 8.9),
+                            leading=10.6 if page_idx == 7 else 12.0, wordWrap="CJK",
+                            textColor=ink,
                         )
                         if count >= 4 and col_idx > 0 and page_idx != 0:
                             style.alignment = TA_RIGHT
                         cells.append(Paragraph(markup(cell), style))
                     body_cells.append(cells)
                 table = Table(body_cells, colWidths=[width * x for x in sizing], repeatRows=1, hAlign="LEFT")
-                pad_v = 2.0 if page_idx == 7 else 3.3
+                pad_v = 1.6 if page_idx == 7 else 3.8
+                # Academic booktabs three-line table (matches reference screenshot).
                 table.setStyle(TableStyle([
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EAF0F1")),
-                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), (colors.white, colors.HexColor("#F7F8F8"))),
-                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                    ("LINEBELOW", (0, -1), (-1, -1), 0.4, colors.HexColor(GRID)),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP" if count == 3 else "MIDDLE"),
+                    ("LINEABOVE", (0, 0), (-1, 0), 1.0, ink),
+                    ("LINEBELOW", (0, 0), (-1, 0), 0.55, ink),
+                    ("LINEBELOW", (0, -1), (-1, -1), 1.0, ink),
                     ("TOPPADDING", (0, 0), (-1, -1), pad_v),
                     ("BOTTOMPADDING", (0, 0), (-1, -1), pad_v),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 4),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 3),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 3),
                 ]))
                 body.extend((table, Spacer(1, 4)))
                 continue
@@ -338,19 +358,16 @@ def report_pdf(path, pages, figures):
                 continue
             body.append(Paragraph(markup(block[1]), styles[kind]))
 
-    def footer(canvas, doc):
-        canvas.setStrokeColor(colors.HexColor(GRID))
-        canvas.line(45, 36, A4[0] - 45, 36)
-        canvas.setFillColor(colors.HexColor(MUTED))
-        canvas.setFont("JhengHei", 8.5)
-        canvas.drawString(45, 21, "普通物理期末專題｜熱路面上的下現海市蜃樓")
-        canvas.drawRightString(A4[0] - 45, 21, f"{doc.page} / {len(pages)}")
+    def top_right_page(canvas, doc):
+        canvas.setFillColor(ink)
+        canvas.setFont(body_font, 9.5)
+        canvas.drawRightString(A4[0] - 45, A4[1] - 28, str(doc.page))
 
     doc = SimpleDocTemplate(
-        str(path), pagesize=A4, leftMargin=45, rightMargin=45, topMargin=34, bottomMargin=48,
+        str(path), pagesize=A4, leftMargin=45, rightMargin=45, topMargin=42, bottomMargin=36,
         title="熱路面上的下現海市蜃樓：作品說明書", author="普通物理期末專題",
     )
-    doc.build(body, onFirstPage=footer, onLaterPages=footer)
+    doc.build(body, onFirstPage=top_right_page, onLaterPages=top_right_page)
 
 
 def tex_report(report_dir, figures, pages):
@@ -370,7 +387,8 @@ def tex_report(report_dir, figures, pages):
             "∫": r"\ensuremath{\int}", "′": r"\ensuremath{\prime}", "″": r"\ensuremath{\prime\prime}",
             "α": r"\ensuremath{\alpha}", "β": r"\ensuremath{\beta}", "θ": r"\ensuremath{\theta}",
             "δ": r"\ensuremath{\delta}", "Δ": r"\ensuremath{\Delta}", "φ": r"\ensuremath{\phi}",
-            "π": r"\ensuremath{\pi}", "−": r"\ensuremath{-}", "≤": r"\ensuremath{\leq}",
+            "π": r"\ensuremath{\pi}", "ρ": r"\ensuremath{\rho}", "∝": r"\ensuremath{\propto}",
+            "−": r"\ensuremath{-}", "≤": r"\ensuremath{\leq}",
             "≥": r"\ensuremath{\geq}", "≈": r"\ensuremath{\approx}", "±": r"\ensuremath{\pm}",
             "×": r"\ensuremath{\times}", "→": r"\ensuremath{\rightarrow}",
             "°": r"\ensuremath{{}^{\circ}}", "≫": r"\ensuremath{\gg}",
@@ -378,13 +396,18 @@ def tex_report(report_dir, figures, pages):
         return "".join(swaps.get(char, char) for char in value)
 
     content = [r"""\documentclass[10.5pt,a4paper,fontset=none]{ctexart}
-\usepackage[margin=1.55cm,top=1.3cm,bottom=1.55cm]{geometry}
-\usepackage{booktabs,tabularx,graphicx,amsmath,xcolor,hyperref}
+\usepackage[margin=1.55cm,top=1.55cm,bottom=1.4cm]{geometry}
+\usepackage{booktabs,tabularx,graphicx,amsmath,xcolor,hyperref,fancyhdr}
 \IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont{Noto Serif CJK TC}}{%
   \IfFontExistsTF{Microsoft JhengHei}{\setCJKmainfont{Microsoft JhengHei}}{\setCJKmainfont{FandolSong-Regular}}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3.5pt}
 \setlength{\emergencystretch}{2em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\thepage}
+\renewcommand{\headrulewidth}{0pt}
 \definecolor{navy}{HTML}{1B2A4A}
 \hypersetup{colorlinks=true,urlcolor=navy}
 \begin{document}"""]
