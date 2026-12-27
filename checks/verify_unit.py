@@ -1,4 +1,4 @@
-"""Fast unit checks for physics guards, extensions, raw schemas, report deliverables, and CLI."""
+"""單元檢查：驗證數值防呆、延伸計算、LaTeX 格式、PDF/Zip 與 CLI 工具。"""
 
 import csv
 from math import cos, isfinite, pi
@@ -88,7 +88,12 @@ def test_core_and_extensions():
 
     cells, summary = visibility_map()
     assert len(cells) == 7080
-    assert summary[0.50]["double_image"] > summary[1.50]["double_image"]
+    assert summary[0.50]["double_image"] == 2434 and summary[1.50]["double_image"] == 1451
+    assert summary[0.50]["no_image"] == 52 and summary[1.50]["no_image"] == 0
+
+    # Custom eye heights must work without hitting hardcoded assertions.
+    _, custom_summary = visibility_map(eye_heights=(0.30, 1.00))
+    assert custom_summary[0.30]["total"] == 3540 and custom_summary[1.00]["total"] == 3540
 
     sens = sensitivity_rows()
     assert len(sens) == 6
@@ -103,6 +108,7 @@ def test_core_and_extensions():
     risk = layer_risk_rows()
     rsum = layer_risk_summary(risk)
     assert len(risk) == 256 and len(rsum) == 16
+    assert rsum[0][2] == 9 and rsum[8][2] == 0 and all(r[3] == 0 for r in rsum)
     print("core_and_extensions passed")
 
 
@@ -114,8 +120,15 @@ def test_raw_and_deliverables():
 
     pdf_path = ROOT / "docs/report/海市蜃樓_作品說明書.pdf"
     zip_path = ROOT / "docs/report/overleaf_upload.zip"
+    tex_path = ROOT / "docs/report/main.tex"
     assert pdf_path.exists() and pdf_path.stat().st_size > 100_000
-    assert zip_path.exists()
+    assert zip_path.exists() and tex_path.exists()
+
+    tex = tex_path.read_text(encoding="utf-8")
+    for bad_token in ("θ", "h_e", "T_∞", "P_0", "Δn_req", "Δn_hydro", "turn_distance"):
+        assert bad_token not in tex, f"Unexpected raw token in main.tex: {bad_token}"
+    assert r"\ensuremath{\theta}" in tex
+
     with ZipFile(zip_path) as zf:
         names = set(zf.namelist())
         assert "main.tex" in names
@@ -137,6 +150,14 @@ def test_cli_smoke():
         assert proc.stdout.strip(), cmd
         if "conditions" in cmd:
             assert "-4.53" in proc.stdout and ("+4.88" in proc.stdout or "+4.89" in proc.stdout), proc.stdout
+
+    # CLI validation must exit cleanly (non-zero, no traceback) on bad inputs.
+    for bad_cmd in (
+        [sys.executable, script, "conditions", "--angle", "0"],
+        [sys.executable, script, "conditions", "--target-x", "280"],
+    ):
+        proc = subprocess.run(bad_cmd, cwd=ROOT, capture_output=True, text=True)
+        assert proc.returncode != 0 and "Traceback" not in proc.stderr, (bad_cmd, proc.returncode, proc.stderr)
     print("cli_smoke passed")
 
 

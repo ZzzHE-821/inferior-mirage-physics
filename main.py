@@ -95,6 +95,11 @@ def main():
     assert len(scenarios) == 36 and len(distances) == 14 and len(layers) == 16
     assert sum(row[3] is None for row in layers) == 2
     assert len(vis_cells) == 7080 and len(sph_scan) == 30 and len(risk_rows) == 256
+    assert vis_summary[0.50]["total"] == 3540 and vis_summary[1.50]["total"] == 3540
+    assert vis_summary[0.50]["double_image"] == 2434 and vis_summary[1.50]["double_image"] == 1451
+    assert vis_summary[0.50]["no_image"] == 52 and vis_summary[1.50]["no_image"] == 0
+    assert risk_summary[0][2] == 9 and risk_summary[8][2] == 0
+    assert all(r[3] == 0 for r in risk_summary)
 
     render_figures(ROOT, mapping, images, layers, vis_cells, sensitivity, scale_rows, sph_scan, risk_summary)
     render_deliverables(

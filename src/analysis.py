@@ -316,9 +316,6 @@ def visibility_map(eye_heights=(0.50, 1.50)):
                 else:
                     counts["no_image"] += 1
         summary[eye] = counts
-    assert summary[0.50]["total"] == 3540 and summary[1.50]["total"] == 3540
-    assert summary[0.50]["double_image"] == 2434 and summary[1.50]["double_image"] == 1451
-    assert summary[0.50]["no_image"] == 52 and summary[1.50]["no_image"] == 0
     return cells, summary
 
 
@@ -335,7 +332,7 @@ def sensitivity_rows():
     beta_nom = BASE.critical_angle(EYE)
     d_nom = EYE / tan(beta_nom)
     specs = (
-        ("眼高 h_e", "0.50 m", "±0.01 m (±2.0%)",
+        ("眼高 hₑ", "0.50 m", "±0.01 m (±2.0%)",
          edge_of(EYE - 0.01, BASE.delta_t, BASE.scale, T_INF, P0),
          edge_of(EYE + 0.01, BASE.delta_t, BASE.scale, T_INF, P0)),
         ("地面溫差 ΔT", "20 K", "±2 K (±10.0%)",
@@ -344,10 +341,10 @@ def sensitivity_rows():
         ("熱層尺度 H", "0.02 m", "±0.004 m (±20.0%)",
          edge_of(EYE, BASE.delta_t, BASE.scale - 0.004, T_INF, P0),
          edge_of(EYE, BASE.delta_t, BASE.scale + 0.004, T_INF, P0)),
-        ("背景氣溫 T_∞", "303.15 K", "±2 K (±0.66%)",
+        ("背景氣溫 T∞", "303.15 K", "±2 K (±0.66%)",
          edge_of(EYE, BASE.delta_t, BASE.scale, T_INF - 2.0, P0),
          edge_of(EYE, BASE.delta_t, BASE.scale, T_INF + 2.0, P0)),
-        ("大氣壓力 P_0", "101,325 Pa", "±800 Pa (±0.79%)",
+        ("大氣壓力 P₀", "101,325 Pa", "±800 Pa (±0.79%)",
          edge_of(EYE, BASE.delta_t, BASE.scale, T_INF, P0 - 800.0),
          edge_of(EYE, BASE.delta_t, BASE.scale, T_INF, P0 + 800.0)),
         ("俯角讀值 β", f"{degrees(beta_nom):.3f}°", "±0.01°",
@@ -438,6 +435,4 @@ def layer_risk_summary(risk_rows):
                 method, layers, missed, false_t, len(errors),
                 float(np.median(errors)), float(np.percentile(errors, 95)),
             ))
-    assert summary[0][2] == 9 and summary[8][2] == 0
-    assert all(r[3] == 0 for r in summary)
     return summary

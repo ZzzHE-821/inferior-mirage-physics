@@ -203,21 +203,21 @@ def sensitivity_plot(sensitivity, scale_rows):
     figure = Figure()
     short_labels = ("眼高", "地面溫差", "熱層尺度", "背景氣溫", "大氣壓力", "俯角讀值")
     d_nom = sensitivity[0][4]
-    xy = figure.axes(0, "單變數擾動對近緣的影響", (82, 94), (0.3, 6.7),
+    xy = figure.axes(0, "單一參數微調對近緣的影響", (82, 94), (0.3, 6.7),
                      ticks(range(82, 95, 2)),
                      [(6 - i, lbl) for i, lbl in enumerate(short_labels)],
-                     "表觀近緣 D_c (m)", "", margin=155)
+                     "表觀近緣 (m)", "", margin=155)
     figure.dashed(xy, (d_nom, 0.4), (d_nom, 6.6), MUTED)
     for i, (_, _, _, lo, nom, hi, span) in enumerate(sensitivity):
         y = 6 - i
         figure.line(xy, [(lo, y), (hi, y)], TEAL, marks=False, width=7)
         figure.line(xy, [(nom, y)], NAVY, marks=True)
-        if span < 0.01:
-            figure.text(xy(nom + 0.35, y), "寬度 < 0.01 m", anchor="lm", color=MUTED, small=True)
-    figure.legend(0, (("擾動範圍", TEAL), ("基準值", NAVY)), margin=155)
+        if span < 0.001:
+            figure.text(xy(nom + 0.35, y), "寬度 < 0.001 m", anchor="lm", color=MUTED, small=True)
+    figure.legend(0, (("微調範圍", TEAL), ("基準值", NAVY)), margin=155)
 
     # Right panel: dual y-axis showing H effect on z_t (mm) and x_t (m) at fixed ΔT = 20 K.
-    x_range = (log10(0.0045), log10(0.24))
+    x_range = (log10(0.0042), log10(0.24))
     z_min, z_max = 0.0, 50.0
     x_min, x_max = 100.0, 150.0
     xy_r = figure.axes(
@@ -225,17 +225,17 @@ def sensitivity_plot(sensitivity, scale_rows):
         x_range, (z_min, z_max),
         logticks((0.005, 0.01, 0.02, 0.05, 0.1, 0.2)),
         ticks((0, 10, 20, 30, 40, 50)),
-        "熱層尺度 H (m，對數軸)", "轉向高度 z_t (mm)",
+        "熱層尺度 H (m，對數軸)", "轉向高度 (mm)",
         margin=88, right_margin=82,
         right_ticks=ticks((100, 110, 120, 130, 140, 150)),
-        right_label="轉向距離 x_t (m)",
+        right_label="轉向距離 (m)",
     )
     pts_z = [(log10(r[0]), r[4]) for r in scale_rows if r[4] is not None]
     pts_x = [(log10(r[0]), z_min + (r[5] - x_min) * (z_max - z_min) / (x_max - x_min))
              for r in scale_rows if r[5] is not None]
     figure.line(xy_r, pts_z, TEAL, marks=True)
     figure.line(xy_r, pts_x, NAVY, marks=True)
-    figure.legend(1, (("轉向高度 z_t", TEAL), ("轉向距離 x_t", NAVY)), margin=88)
+    figure.legend(1, (("轉向高度", TEAL), ("轉向距離", NAVY)), margin=88)
     return figure
 
 

@@ -56,6 +56,10 @@ def _find_target_images(profile, eye, target_x, target_z, crit_rad):
 
 
 def cmd_conditions(args):
+    if not 0 < args.angle < 90:
+        raise SystemExit("Depression angle --angle must be between 0 and 90 degrees.")
+    if (args.target_x is None) != (args.target_z is None):
+        raise SystemExit("Please provide both --target-x and --target-z together.")
     profile = Profile(args.delta_t, args.scale, args.pressure, args.ambient)
     crit_rad = profile.critical_angle(args.eye)
     crit_deg = degrees(crit_rad)
