@@ -8,7 +8,7 @@
 
 - **書面報告（12 頁 PDF，頁碼在右下角）**：[docs/report/海市蜃樓_作品說明書.pdf](docs/report/海市蜃樓_作品說明書.pdf)
 - **LaTeX 原始檔與 Overleaf 壓縮包**：[docs/report/main.tex](docs/report/main.tex) · [docs/report/overleaf_upload.zip](docs/report/overleaf_upload.zip)（上傳 `docs/report/overleaf_upload.zip`，於 Overleaf 左上角 **Menu → Compiler** 選擇 **XeLaTeX** 即可編譯）
-- **線上互動式物理模擬器**：https://zzzhe-821.github.io/inferior-mirage-physics/（原始檔：[docs/index.html](docs/index.html)）
+- **互動模擬網頁（離線開啟）**：[docs/index.html](docs/index.html)（可直接以瀏覽器開啟；若想部署成公開網址，可於 GitHub **Settings → Pages** 選 `main` / `/docs`）
 - **圖表**：`figures/fig1_profile.png` 到 `figures/fig8_layer_risk.png`（皆為 300 DPI；圖號依說明書出現順序編為 圖 1–圖 8）及 `figures/fig_qr.png`
 
 ## 說明書結構與題目對應
@@ -23,7 +23,7 @@
 | 第 9 頁 | 補充討論（一）：不同眼高（0.50 m vs 1.50 m）可見性分區 | 圖 7（`fig4_visibility.png`）、表 9、`visibility_map.csv` |
 | 第 10 頁 | 補充討論（二）：參數敏感度與熱層尺度 H | 表 10–11、圖 8（`fig5_sensitivity.png`）、`sensitivity.csv`、`scale_scan.csv` |
 | 第 11 頁 | 結論、模型限制與參考資料 | 總結各項模擬結果、模型假設限制與參考文獻 |
-| 第 12 頁 | 附錄 A：開源程式碼、精簡重現指令與線上互動模擬器 QR Code | GitHub 倉庫、鎖定環境指令與 `figures/fig_qr.png` |
+| 第 12 頁 | 附錄 A：開源程式碼、精簡重現指令與 GitHub 倉庫 QR Code | GitHub 倉庫連結、鎖定環境指令與 `figures/fig_qr.png` |
 
 ## 怎麼跑程式
 

@@ -11,7 +11,7 @@ from src.analysis import BASE, EYE, TARGET_X, TARGET_Z, trajectory
 from src.physics_core import Profile
 
 
-SIMULATOR_URL = "https://zzzhe-821.github.io/inferior-mirage-physics/"
+REPO_URL = "https://github.com/ZzzHE-821/inferior-mirage-physics"
 NAVY = "#1B2A4A"
 TEAL = "#117571"
 RED = "#B83232"
@@ -54,7 +54,13 @@ class Figure:
             )
 
         self.text((x0, 20), title, anchor="lt", bold=True)
-        self.text((x0, y0 - 16), ylabel, anchor="lb", color=MUTED)
+        if "^" in ylabel:
+            base, exp = ylabel.split("^", 1)
+            self.text((x0, y0 - 16), base, anchor="lb", color=MUTED)
+            bx = x0 + self.draw.textlength(base, font=self.regular)
+            self.text((bx + 1, y0 - 30), exp, anchor="lb", color=MUTED, small=True)
+        else:
+            self.text((x0, y0 - 16), ylabel, anchor="lb", color=MUTED)
         for y, label in y_ticks:
             _, yp = xy(0, y)
             self.draw.line((x0, yp, x1, yp), fill=GRID, width=2)
@@ -301,7 +307,7 @@ def layer_risk_plot(risk_summary):
     return figure
 
 
-def qr_image(url=SIMULATOR_URL, module_px=14, border=2):
+def qr_image(url=REPO_URL, module_px=14, border=2):
     """Render a crisp dark-navy QR code Pillow image using ReportLab's built-in encoder."""
     widget = qr.QrCodeWidget(url, barLevel="M")
     widget.qr.make()
