@@ -121,17 +121,25 @@ def test_raw_and_deliverables():
     pdf_path = ROOT / "docs/report/海市蜃樓_作品說明書.pdf"
     zip_path = ROOT / "docs/report/overleaf_upload.zip"
     tex_path = ROOT / "docs/report/main.tex"
+    html_path = ROOT / "docs/index.html"
+    qr_path = ROOT / "figures/fig_qr.png"
     assert pdf_path.exists() and pdf_path.stat().st_size > 100_000
     assert zip_path.exists() and tex_path.exists()
+    assert html_path.exists() and qr_path.exists()
+    html = html_path.read_text(encoding="utf-8")
+    assert "RK4" in html and "inferior-mirage-physics" in html
 
     tex = tex_path.read_text(encoding="utf-8")
-    for bad_token in ("θ", "h_e", "T_∞", "P_0", "Δn_req", "Δn_hydro", "turn_distance"):
+    for bad_token in ("θ", "ρ", "∝", "≫", "≤", "≥", "≈", "√", "∫", "h_e", "T_∞", "P_0", "Δn_req", "Δn_hydro", "turn_distance"):
         assert bad_token not in tex, f"Unexpected raw token in main.tex: {bad_token}"
     assert r"\ensuremath{\theta}" in tex
+    assert "tcolorbox" in tex and "fig_qr.png" in tex and r"\begin{document}" in tex
+    assert tex.count(r"\begin{") == tex.count(r"\end{"), "Unbalanced LaTeX begin/end environments"
 
     with ZipFile(zip_path) as zf:
         names = set(zf.namelist())
         assert "main.tex" in names
+        assert "figures/fig_qr.png" in names
         for i in range(1, 9):
             assert any(n.startswith(f"figures/fig{i}_") for n in names), f"missing fig{i}"
     print("raw_and_deliverables passed")

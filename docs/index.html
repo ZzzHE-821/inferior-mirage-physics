@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>熱路面上的下現海市蜃樓 — 線上互動式物理模擬器</title>
+<style>
+  :root {
+    --navy: #1B2A4A;
+    --teal: #117571;
+    --red: #B83232;
+    --muted: #4F5D70;
+    --bg: #F6F8FA;
+    --card: #FFFFFF;
+    --soft: #F4F7FA;
+    --border: #D4DEE8;
+    --grid: #E2E8EE;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Serif TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    background: var(--bg);
+    color: #1A2332;
+    line-height: 1.55;
+  }
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+  header {
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 20px 24px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0 0 4px;
+    font-size: 1.38rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  header .sub {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #C9D6E8;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .links a {
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 0.85rem;
+    padding: 6px 12px;
+    border: 1px solid rgba(255,255,255,0.38);
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .links a:hover { background: rgba(255,255,255,0.14); }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--navy);
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-color: var(--navy);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 860px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .control { margin-bottom: 12px; }
+  .control label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .control span.val {
+    font-family: ui-monospace, Consolas, monospace;
+    color: var(--teal);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--teal);
+  }
+  select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    background: #FFFFFF;
+    color: var(--navy);
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .preset-btn {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    color: var(--navy);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .preset-btn:hover { background: #E6EEF5; }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .metric {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .metric .k { font-size: 0.78rem; color: var(--muted); }
+  .metric .v {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--navy);
+    font-family: ui-monospace, Consolas, monospace;
+    margin-top: 2px;
+  }
+  .metric .v.teal { color: var(--teal); }
+  .metric .v.red { color: var(--red); }
+  canvas {
+    width: 100%;
+    height: 360px;
+    display: block;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .legend i {
+    display: inline-block;
+    width: 16px;
+    height: 3px;
+    vertical-align: middle;
+    margin-right: 5px;
+    border-radius: 2px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-top: 8px;
+  }
+  th, td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--grid);
+    text-align: right;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    border-top: 2px solid var(--navy);
+    border-bottom: 1px solid var(--navy);
+    color: var(--navy);
+    font-weight: 700;
+    background: var(--soft);
+  }
+  tbody tr:last-child td { border-bottom: 2px solid var(--navy); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .badge.ok { background: #E3F4F2; color: var(--teal); }
+  .badge.warn { background: #FDECEC; color: var(--red); }
+  .note { font-size: 0.84rem; color: var(--muted); margin: 8px 0 0; }
+  footer {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 20px;
+  }
+  code {
+    background: var(--soft);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.85em;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>熱路面上的下現海市蜃樓 — 線上互動式物理模擬器</h1>
+      <p class="sub">普通物理期末專題　｜　組員：林育賢（4115064210）、董亮廷（4115064232）</p>
+    </div>
+    <div class="links">
+      <a href="https://github.com/ZzzHE-821/inferior-mirage-physics" target="_blank" rel="noopener">GitHub 原始碼</a>
+      <a href="report/%E6%B5%B7%E5%B8%82%E8%9C%83%E6%A8%93_%E4%BD%9C%E5%93%81%E8%AA%AA%E6%98%8E%E6%9B%B8.pdf" target="_blank" rel="noopener">作品說明書 PDF</a>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="ray">1. 光線追蹤與正倒雙像（RK4）</button>
+    <button class="tab-btn" data-tab="layer">2. 分層誤差比較（常值 vs 線性 n²）</button>
+    <button class="tab-btn" data-tab="sphere">3. 球面地平線與遠距反推</button>
+  </div>
+
+  <!-- TAB 1: Ray Tracing & Double Image -->
+  <section id="tab-ray" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="control">
+          <label>眼高 h<sub>e</sub> <span class="val" id="val-eye">0.50 m</span></label>
+          <input type="range" id="in-eye" min="0.20" max="2.00" step="0.05" value="0.50">
+        </div>
+        <div class="control">
+          <label>地面溫差 ΔT <span class="val" id="val-dt">20 K</span></label>
+          <input type="range" id="in-dt" min="2" max="40" step="1" value="20">
+        </div>
+        <div class="control">
+          <label>熱層尺度 H <span class="val" id="val-scale">0.020 m</span></label>
+          <input type="range" id="in-scale" min="0.005" max="0.20" step="0.005" value="0.02">
+        </div>
+        <div class="control">
+          <label>測試俯角 β <span class="val" id="val-beta">0.28°</span></label>
+          <input type="range" id="in-beta" min="0.05" max="0.50" step="0.005" value="0.28">
+        </div>
+        <hr style="border:none;border-top:1px solid var(--grid);margin:12px 0;">
+        <div class="control">
+          <label>目標物距 x<sub>s</sub> <span class="val" id="val-tx">280 m</span></label>
+          <input type="range" id="in-tx" min="100" max="450" step="10" value="280">
+        </div>
+        <div class="control">
+          <label>目標物高 z<sub>s</sub> <span class="val" id="val-tz">0.65 m</span></label>
+          <input type="range" id="in-tz" min="0.15" max="1.30" step="0.05" value="0.65">
+        </div>
+        <div class="presets">
+          <button class="preset-btn" data-preset="base">基準 (0.5 m, 20 K)</button>
+          <button class="preset-btn" data-preset="stand">站立 (1.5 m)</button>
+          <button class="preset-btn" data-preset="hot">酷暑 (30 K)</button>
+          <button class="preset-btn" data-preset="ground">觸地對照 (0.38°)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <canvas id="canvas-ray"></canvas>
+        <div class="legend">
+          <span><i style="background:#1B2A4A"></i>測試射線 (RK4)</span>
+          <span><i style="background:#117571"></i>正像直達光</span>
+          <span><i style="background:#D97706"></i>倒像轉向光</span>
+          <span><i style="background:#B83232;border-top:2px dashed #B83232;background:none;height:0"></i>倒像視線延長至路面</span>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="k">臨界俯角 β<sub>c</sub></div><div class="v" id="m-betac">—</div></div>
+          <div class="metric"><div class="k">表觀近緣 D<sub>c</sub></div><div class="v" id="m-dc">—</div></div>
+          <div class="metric"><div class="k">測試射線轉向 (z<sub>t</sub>, x<sub>t</sub>)</div><div class="v teal" id="m-turn">—</div></div>
+          <div class="metric"><div class="k">正像仰角 / 斜率</div><div class="v teal" id="m-up">—</div></div>
+          <div class="metric"><div class="k">倒像仰角 / 斜率</div><div class="v red" id="m-inv">—</div></div>
+        </div>
+        <p class="note">與報告相同的指數剖面 <code>T(z) = 303.15 + ΔT exp(-z/H)</code>、乾空氣近似 <code>n = 1 + AP/T</code> 與 RK4 積分（<code>dz/dx = tan α</code>, <code>dα/dx = (1/n)(dn/dz)</code>）。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Layer Error Comparison -->
+  <section id="tab-layer" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="control">
+          <label>分層數 N <span class="val" id="val-layers">20 層</span></label>
+          <select id="in-layers">
+            <option value="10">10 層（每層 50.0 mm）</option>
+            <option value="20" selected>20 層（每層 25.0 mm）</option>
+            <option value="40">40 層（每層 12.5 mm）</option>
+            <option value="80">80 層（每層 6.25 mm）</option>
+            <option value="160">160 層（每層 3.13 mm）</option>
+            <option value="320">320 層（每層 1.56 mm）</option>
+            <option value="640">640 層（每層 0.78 mm）</option>
+            <option value="1280">1280 層（每層 0.39 mm）</option>
+          </select>
+        </div>
+        <div class="control">
+          <label>俯角 β <span class="val" id="val-lbeta">0.28°</span></label>
+          <input type="range" id="in-lbeta" min="0.10" max="0.32" step="0.005" value="0.28">
+        </div>
+        <div class="control">
+          <label>地面溫差 ΔT <span class="val" id="val-ldt">20 K</span></label>
+          <input type="range" id="in-ldt" min="10" max="30" step="1" value="20">
+        </div>
+        <p class="note">固定眼高 <code>0.50 m</code>、熱層尺度 <code>H = 0.02 m</code>。參考解以消奇異點變數代換 <code>z = z<sub>t</sub> + u²</code> 加上 2048 格 Simpson 積分計算。</p>
+      </div>
+
+      <div class="card">
+        <canvas id="canvas-layer"></canvas>
+        <div class="legend">
+          <span><i style="background:#1B2A4A"></i>連續折射率剖面 (n−1)×10⁶</span>
+          <span><i style="background:#B83232"></i>層邊界與中點常值轉向</span>
+          <span><i style="background:#117571"></i>層內線性 n² 轉向 / 參考解 z<sub>t</sub></span>
+        </div>
+        <table id="tbl-layer">
+          <thead>
+            <tr><th>方法</th><th>狀態</th><th>轉向高度 z<sub>t</sub> (mm)</th><th>高度誤差 (mm)</th><th>轉向距離 x<sub>t</sub> (m)</th><th>距離誤差 (m)</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Spherical Horizon & Distance Inversion -->
+  <section id="tab-sphere" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="control">
+          <label>眼高 h<sub>e</sub> <span class="val" id="val-seye">0.50 m</span></label>
+          <input type="range" id="in-seye" min="0.2" max="25" step="0.1" value="0.5">
+        </div>
+        <div class="control">
+          <label>轉向高度條件</label>
+          <select id="in-sturn">
+            <option value="0.005" selected>離地 5 mm 轉向（實際）</option>
+            <option value="0">0 mm 擦地轉向（極限）</option>
+          </select>
+        </div>
+        <div class="presets">
+          <button class="preset-btn" data-seye="0.5">0.5 m 蹲低</button>
+          <button class="preset-btn" data-seye="7.85">7.85 m（10 km 切線）</button>
+          <button class="preset-btn" data-seye="20">20 m 示範</button>
+        </div>
+        <div class="metrics" style="grid-template-columns:1fr;margin-top:14px;">
+          <div class="metric"><div class="k">目前眼高幾何地平線</div><div class="v teal" id="m-horizon">—</div></div>
+          <div class="metric"><div class="k">10 km 切線所需最小眼高</div><div class="v">7.85 m</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <canvas id="canvas-sphere"></canvas>
+        <div class="legend">
+          <span><i style="background:#1B2A4A"></i>幾何地平線弧長 R arccos[R/(R+h<sub>e</sub>)]</span>
+          <span><i style="background:#B83232;border-top:2px dashed #B83232;background:none;height:0"></i>10 km 目標線</span>
+          <span><i style="background:#117571"></i>目前眼高位置</span>
+        </div>
+        <table id="tbl-sphere">
+          <thead>
+            <tr><th>表觀距離 D</th><th>平面所需 ΔT</th><th>球面所需 ΔT</th><th>靜力/熱層比值</th><th>球面狀態</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="note">當靜力/熱層比值大於 1（例如 0.5 m 眼高看 10 km 為 11.86 倍）時，重力氣壓梯度已大於熱層需求且方向相反，平面等壓模型不再適用。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    純前端 JavaScript 即時演算（無外部相依套件） · 普通物理期末專題：熱路面上的下現海市蜃樓
+  </footer>
+</div>
+
+<script>
+(() => {
+  const A = 7.872e-7, P0 = 101325.0, T_INF = 303.15, R_E = 6371000.0, G = 9.80665, R_AIR = 287.05;
+  const deg = r => r * 180 / Math.PI;
+  const rad = d => d * Math.PI / 180;
+
+  class Profile {
+    constructor(deltaT = 20, scale = 0.02, pressure = P0, ambient = T_INF) {
+      this.deltaT = deltaT;
+      this.scale = scale;
+      this.pressure = pressure;
+      this.ambient = ambient;
+    }
+    temperature(z) { return this.ambient + this.deltaT * Math.exp(-z / this.scale); }
+    index(z) { return 1 + A * this.pressure / this.temperature(z); }
+    indexDifference(upper, lower) {
+      const dT = this.deltaT * Math.exp(-lower / this.scale) * -Math.expm1(-(upper - lower) / this.scale);
+      return A * this.pressure * dT / (this.temperature(lower) * this.temperature(upper));
+    }
+    indexGradient(z) {
+      const t = this.temperature(z);
+      return A * this.pressure * this.deltaT * Math.exp(-z / this.scale) / (this.scale * t * t);
+    }
+    criticalAngle(eye) {
+      if (eye <= 0 || this.deltaT <= 0) return 0;
+      const diff = this.indexDifference(eye, 0);
+      return 2 * Math.asin(Math.sqrt(diff / (2 * this.index(eye))));
+    }
+    turn(eye, angle) {
+      if (!(angle > 0 && angle < this.criticalAngle(eye))) return null;
+      const ne = this.index(eye);
+      const loss = 2 * ne * Math.sin(angle / 2) ** 2;
+      const te = this.temperature(eye);
+      const extra = loss * te / (ne - 1 - loss);
+      return -this.scale * Math.log(Math.exp(-eye / this.scale) + extra / this.deltaT);
+    }
+    hydrostaticPressure(z) {
+      const ex = this.deltaT / this.ambient;
+      const integ = (z + this.scale * (Math.log1p(ex * Math.exp(-z / this.scale)) - Math.log1p(ex))) / this.ambient;
+      return this.pressure * Math.exp(-G * integ / R_AIR);
+    }
+    normSphericalIndex(z) {
+      return (1 + A * this.hydrostaticPressure(z) / this.temperature(z)) * (1 + z / R_E);
+    }
+    sphericalDiff(upper, lower) {
+      const tu = this.temperature(upper), tl = this.temperature(lower);
+      const pl = this.hydrostaticPressure(lower);
+      const nl = 1 + A * pl / tl;
+      const ex = this.deltaT / this.ambient;
+      const dz = upper - lower;
+      const baseEx = ex * Math.exp(-lower / this.scale);
+      const logRatio = Math.log1p(baseEx * Math.expm1(-dz / this.scale) / (1 + baseEx));
+      const integ = (dz + this.scale * logRatio) / this.ambient;
+      const dp = pl * Math.expm1(-G * integ / R_AIR);
+      const dTlu = this.deltaT * Math.exp(-lower / this.scale) * -Math.expm1(-dz / this.scale);
+      const dn = A * (dp * tl + pl * dTlu) / (tu * tl);
+      return dn * (1 + upper / R_E) + nl * dz / R_E;
+    }
+  }
+
+  function bisect(fn, lo, hi) {
+    let l = fn(lo), r = fn(hi);
+    if (l === 0) return lo;
+    if (r === 0) return hi;
+    if ((l < 0) === (r < 0)) return null;
+    for (let i = 0; i < 60; i++) {
+      const m = (lo + hi) / 2, v = fn(m);
+      if (v === 0 || m === lo || m === hi) return m;
+      if ((v < 0) === (l < 0)) { lo = m; l = v; } else { hi = m; }
+    }
+    return (lo + hi) / 2;
+  }
+
+  function continuousLeg(p, low, high, q, panels = 2048) {
+    if (high <= low) return 0;
+    const nLow = p.index(low);
+    let total = 2 * q / Math.sqrt(2 * nLow * p.indexGradient(low));
+    const du = Math.sqrt(high - low) / panels;
+    for (let j = 1; j <= panels; j++) {
+      const u = j * du, z = low + u * u;
+      const loss = p.indexDifference(z, low);
+      const val = 2 * u * q / Math.sqrt(loss * (p.index(z) + q));
+      total += (j === panels ? 1 : (j % 2 ? 4 : 2)) * val;
+    }
+    return total * du / 3;
+  }
+
+  function layeredTurn(p, eye, angle, layers, linear) {
+    const dz = eye / layers;
+    const launchZ = linear ? eye : eye - dz / 2;
+    const nLaunch = p.index(launchZ);
+    const critLoss = 2 * nLaunch * Math.sin(angle / 2) ** 2;
+    const q = nLaunch * Math.cos(angle);
+    const excess = z => (critLoss - p.indexDifference(launchZ, z)) * (p.index(z) + q);
+    let dist = 0;
+    for (let i = layers - 1; i >= 0; i--) {
+      const base = i * dz;
+      if (!linear) {
+        const v = excess(base + dz / 2);
+        if (v <= 0) return { z: base + dz, x: dist };
+        dist += dz * q / Math.sqrt(v);
+      } else {
+        const top = base + dz;
+        const vh = excess(top), vl = excess(base);
+        if (vl <= 0) {
+          const lh = dz * vh / (vh - vl);
+          return { z: top - lh, x: dist + 2 * q * lh / Math.sqrt(vh) };
+        }
+        dist += 2 * q * dz / (Math.sqrt(vh) + Math.sqrt(vl));
+      }
+    }
+    return { z: null, x: dist };
+  }
+
+  function traceRK4(p, eye, angleRad, maxDist, step = 0.5) {
+    const f = (z, a) => {
+      const zc = Math.max(z, 0);
+      return [Math.tan(a), p.indexGradient(zc) / p.index(zc)];
+    };
+    let x = 0, z = eye, a = -angleRad;
+    const pts = [[x, z, a]];
+    while (x < maxDist) {
+      const h = Math.min(step, maxDist - x);
+      const [k1z, k1a] = f(z, a);
+      const [k2z, k2a] = f(z + h * k1z / 2, a + h * k1a / 2);
+      const [k3z, k3a] = f(z + h * k2z / 2, a + h * k2a / 2);
+      const [k4z, k4a] = f(z + h * k3z, a + h * k3a);
+      const zn = z + h * (k1z + 2 * k2z + 2 * k3z + k4z) / 6;
+      const an = a + h * (k1a + 2 * k2a + 2 * k3a + k4a) / 6;
+      if (zn <= 0) {
+        const frac = z / (z - zn);
+        pts.push([x + h * frac, 0, a + frac * (an - a)]);
+        break;
+      }
+      x += h; z = zn; a = an;
+      pts.push([x, z, a]);
+    }
+    return pts;
+  }
+
+  function findImages(p, eye, tx, tz) {
+    const crit = deg(p.criticalAngle(eye));
+    const dMin = -deg(Math.atan2(Math.max(tz - eye, 0) + 1.0, tx)) - 0.1;
+    const dMax = crit + 0.05;
+    const stepD = Math.max(0.004, (dMax - dMin) / 400);
+    const endAt = d => {
+      const pts = traceRK4(p, eye, rad(d), tx, Math.max(0.5, tx / 300));
+      return pts[pts.length - 1];
+    };
+    const samples = [];
+    for (let d = dMin; d <= dMax; d += stepD) {
+      const last = endAt(d);
+      if (last[0] >= tx - 1e-6) samples.push([d, last[1]]);
+    }
+    const sols = [];
+    for (let i = 0; i < samples.length - 1; i++) {
+      const [a, za] = samples[i], [b, zb] = samples[i + 1];
+      if (b - a > stepD * 1.1 || (za - tz) * (zb - tz) > 0) continue;
+      const r = bisect(c => endAt(c)[1] - tz, a, b);
+      if (r === null) continue;
+      const slope = -(endAt(r + 1e-4)[1] - endAt(r - 1e-4)[1]) / 2e-4;
+      sols.push({ kind: slope > 0 ? "upright" : "inverted", dep: r, elev: -r, slope });
+    }
+    return sols;
+  }
+
+  function apparentConditions(distance, eye, turnZ, scale, sphere) {
+    let angle, horizon = null;
+    if (sphere) {
+      horizon = R_E * Math.acos(R_E / (R_E + eye));
+      if (distance > horizon) return { angle: null, dt: null, horizon };
+      const phi = distance / R_E;
+      angle = Math.atan2(eye + 2 * R_E * Math.sin(phi / 2) ** 2, R_E * Math.sin(phi));
+    } else {
+      angle = Math.atan2(eye, distance);
+    }
+    const res = dt => {
+      const p = new Profile(dt, scale);
+      if (sphere) return p.sphericalDiff(eye, turnZ) - 2 * p.normSphericalIndex(eye) * Math.sin(angle / 2) ** 2;
+      return p.indexDifference(eye, turnZ) - 2 * p.index(eye) * Math.sin(angle / 2) ** 2;
+    };
+    if (res(0) > 0 || res(70) < 0) return { angle, dt: null, horizon };
+    return { angle, dt: bisect(res, 0, 70), horizon };
+  }
+
+  function setupCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.round(rect.width)), h = Math.max(220, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr; canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawAxes(ctx, w, h, xMin, xMax, yMin, yMax, xLabel, yLabel, xFmt, yFmt) {
+    const pad = { l: 58, r: 22, t: 24, b: 44 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const X = x => pad.l + (x - xMin) / (xMax - xMin) * pw;
+    const Y = y => pad.t + ph - (y - yMin) / (yMax - yMin) * ph;
+    ctx.font = "11px ui-monospace, Consolas, sans-serif";
+    ctx.strokeStyle = "#E2E8EE"; ctx.lineWidth = 1;
+    ctx.fillStyle = "#4F5D70";
+    for (let i = 0; i <= 5; i++) {
+      const yv = yMin + (yMax - yMin) * i / 5, yp = Y(yv);
+      ctx.beginPath(); ctx.moveTo(pad.l, yp); ctx.lineTo(pad.l + pw, yp); ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(yFmt(yv), pad.l - 6, yp);
+      const xv = xMin + (xMax - xMin) * i / 5, xp = X(xv);
+      ctx.beginPath(); ctx.moveTo(xp, pad.t); ctx.lineTo(xp, pad.t + ph); ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(xFmt(xv), xp, pad.t + ph + 6);
+    }
+    ctx.strokeStyle = "#4F5D70"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph); ctx.stroke();
+    ctx.font = "12px 'Microsoft JhengHei', sans-serif";
+    ctx.textAlign = "center"; ctx.fillText(xLabel, pad.l + pw / 2, h - 18);
+    ctx.save(); ctx.translate(14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText(yLabel, 0, 0); ctx.restore();
+    return { X, Y, pad, pw, ph };
+  }
+
+  function renderRay() {
+    const eye = +document.getElementById("in-eye").value;
+    const dt = +document.getElementById("in-dt").value;
+    const scale = +document.getElementById("in-scale").value;
+    const betaDeg = +document.getElementById("in-beta").value;
+    const tx = +document.getElementById("in-tx").value;
+    const tz = +document.getElementById("in-tz").value;
+    document.getElementById("val-eye").textContent = eye.toFixed(2) + " m";
+    document.getElementById("val-dt").textContent = dt + " K";
+    document.getElementById("val-scale").textContent = scale.toFixed(3) + " m";
+    document.getElementById("val-beta").textContent = betaDeg.toFixed(3) + "°";
+    document.getElementById("val-tx").textContent = tx + " m";
+    document.getElementById("val-tz").textContent = tz.toFixed(2) + " m";
+
+    const p = new Profile(dt, scale);
+    const crit = p.criticalAngle(eye);
+    const dc = crit > 0 ? eye / Math.tan(crit) : Infinity;
+    document.getElementById("m-betac").textContent = deg(crit).toFixed(4) + "°";
+    document.getElementById("m-dc").textContent = Number.isFinite(dc) ? dc.toFixed(1) + " m" : "∞";
+
+    const zt = p.turn(eye, rad(betaDeg));
+    if (zt === null) {
+      document.getElementById("m-turn").textContent = "直接觸地";
+      document.getElementById("m-turn").className = "v red";
+    } else {
+      const xt = continuousLeg(p, zt, eye, p.index(zt), 1024);
+      document.getElementById("m-turn").textContent = (zt * 1000).toFixed(2) + " mm / " + xt.toFixed(1) + " m";
+      document.getElementById("m-turn").className = "v teal";
+    }
+
+    const sols = findImages(p, eye, tx, tz);
+    const up = sols.find(s => s.kind === "upright");
+    const inv = sols.find(s => s.kind === "inverted");
+    document.getElementById("m-up").textContent = up ? `${up.elev >= 0 ? "+" : ""}${up.elev.toFixed(4)}° (${up.slope >= 0 ? "+" : ""}${up.slope.toFixed(2)})` : "無正像";
+    document.getElementById("m-inv").textContent = inv ? `${inv.elev.toFixed(4)}° (${inv.slope.toFixed(2)})` : "無倒像";
+
+    const { ctx, w, h } = setupCanvas(document.getElementById("canvas-ray"));
+    const yMax = Math.max(eye, tz) * 1.25 + 0.05;
+    const { X, Y } = drawAxes(ctx, w, h, 0, tx, 0, yMax, "水平距離 x (m)", "離地高度 z (m)", v => v.toFixed(0), v => v.toFixed(2));
+
+    const drawPts = (pts, color, lw = 2.4) => {
+      ctx.strokeStyle = color; ctx.lineWidth = lw;
+      ctx.beginPath();
+      pts.forEach((pt, i) => i ? ctx.lineTo(X(pt[0]), Y(Math.max(0, pt[1]))) : ctx.moveTo(X(pt[0]), Y(Math.max(0, pt[1]))));
+      ctx.stroke();
+    };
+    drawPts(traceRK4(p, eye, rad(betaDeg), tx, Math.max(0.5, tx / 300)), "#1B2A4A", 2.4);
+    if (up) drawPts(traceRK4(p, eye, rad(up.dep), tx, Math.max(0.5, tx / 300)), "#117571", 2.1);
+    if (inv) {
+      drawPts(traceRK4(p, eye, rad(inv.dep), tx, Math.max(0.5, tx / 300)), "#D97706", 2.1);
+      const dRoad = eye / Math.tan(rad(inv.dep));
+      ctx.strokeStyle = "#B83232"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(X(0), Y(eye)); ctx.lineTo(X(Math.min(dRoad, tx)), Y(Math.max(0, eye - Math.min(dRoad, tx) * Math.tan(rad(inv.dep)))));
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.fillStyle = "#B83232";
+    ctx.beginPath(); ctx.arc(X(tx), Y(tz), 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1B2A4A";
+    ctx.beginPath(); ctx.arc(X(0), Y(eye), 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function renderLayer() {
+    const N = +document.getElementById("in-layers").value;
+    const betaDeg = +document.getElementById("in-lbeta").value;
+    const dt = +document.getElementById("in-ldt").value;
+    document.getElementById("val-layers").textContent = N + " 層";
+    document.getElementById("val-lbeta").textContent = betaDeg.toFixed(3) + "°";
+    document.getElementById("val-ldt").textContent = dt + " K";
+
+    const eye = 0.50, p = new Profile(dt, 0.02), ang = rad(betaDeg);
+    const refZ = p.turn(eye, ang);
+    const refX = refZ === null ? null : continuousLeg(p, refZ, eye, p.index(refZ), 2048);
+    const mid = layeredTurn(p, eye, ang, N, false);
+    const lin = layeredTurn(p, eye, ang, N, true);
+
+    const tbody = document.querySelector("#tbl-layer tbody");
+    const rowHtml = (name, r) => {
+      if (refZ === null) return `<tr><td>${name}</td><td><span class="badge warn">超出臨界角</span></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+      if (r.z === null) return `<tr><td>${name}</td><td><span class="badge warn">漏判轉向</span></td><td>撞地</td><td>—</td><td>—</td><td>—</td></tr>`;
+      return `<tr><td>${name}</td><td><span class="badge ok">成功轉向</span></td><td>${(r.z * 1000).toFixed(4)}</td><td>${(Math.abs(r.z - refZ) * 1000).toFixed(4)}</td><td>${r.x.toFixed(4)}</td><td>${Math.abs(r.x - refX).toFixed(5)}</td></tr>`;
+    };
+    tbody.innerHTML = (refZ !== null ? `<tr><td><b>Simpson 參考解</b></td><td><span class="badge ok">連續精確</span></td><td><b>${(refZ * 1000).toFixed(4)}</b></td><td>0</td><td><b>${refX.toFixed(4)}</b></td><td>0</td></tr>` : "")
+      + rowHtml("中點常值法 (n)", mid) + rowHtml("層內線性法 (n²)", lin);
+
+    const { ctx, w, h } = setupCanvas(document.getElementById("canvas-layer"));
+    const zMax = 0.10;
+    const nMin = (p.index(0) - 1) * 1e6, nMax = (p.index(zMax) - 1) * 1e6;
+    const { X, Y, pad, pw } = drawAxes(ctx, w, h, nMin - 1, nMax + 1, 0, zMax * 100, "折射度 (n − 1) × 10⁶", "離地高度 z (cm)", v => v.toFixed(0), v => v.toFixed(1));
+    ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 1;
+    const dz = eye / N;
+    if (N <= 80) {
+      for (let z = dz; z < zMax; z += dz) {
+        const yp = Y(z * 100);
+        ctx.beginPath(); ctx.moveTo(pad.l, yp); ctx.lineTo(pad.l + pw, yp); ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = "#1B2A4A"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const z = zMax * i / 120;
+      const x = X((p.index(z) - 1) * 1e6), y = Y(z * 100);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    if (refZ !== null && refZ <= zMax) {
+      ctx.strokeStyle = "#117571"; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, Y(refZ * 100)); ctx.lineTo(pad.l + pw, Y(refZ * 100)); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (mid.z !== null && mid.z <= zMax) {
+      ctx.strokeStyle = "#B83232"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pad.l, Y(mid.z * 100)); ctx.lineTo(pad.l + pw, Y(mid.z * 100)); ctx.stroke();
+    }
+  }
+
+  function renderSphere() {
+    const eye = +document.getElementById("in-seye").value;
+    const turnZ = +document.getElementById("in-sturn").value;
+    document.getElementById("val-seye").textContent = eye.toFixed(2) + " m";
+    const hor = R_E * Math.acos(R_E / (R_E + eye)) / 1000;
+    document.getElementById("m-horizon").textContent = hor.toFixed(3) + " km";
+
+    const tbody = document.querySelector("#tbl-sphere tbody");
+    const dnHydro = Math.abs(A * P0 * Math.expm1(-G * eye / (R_AIR * T_INF)) / T_INF);
+    tbody.innerHTML = [100, 1000, 10000].map(d => {
+      const fl = apparentConditions(d, eye, turnZ, 0.02, false);
+      const sp = apparentConditions(d, eye, turnZ, 0.02, true);
+      const bFlat = Math.atan2(eye, d);
+      const dnReq = 2 * new Profile().index(eye) * Math.sin(bFlat / 2) ** 2;
+      const ratio = dnHydro / dnReq;
+      let st = `<span class="badge ok">可行解</span>`;
+      if (sp.angle === null) st = `<span class="badge warn">超過地平線</span>`;
+      else if (sp.dt === null) st = `<span class="badge warn">超出 0–70 K</span>`;
+      return `<tr><td>${d.toLocaleString()} m</td><td>${fl.dt !== null ? fl.dt.toFixed(4) + " K" : "—"}</td><td>${sp.dt !== null ? sp.dt.toFixed(4) + " K" : "—"}</td><td>${ratio.toFixed(ratio >= 1 ? 2 : 4)}×</td><td>${st}</td></tr>`;
+    }).join("");
+
+    const { ctx, w, h } = setupCanvas(document.getElementById("canvas-sphere"));
+    const { X, Y } = drawAxes(ctx, w, h, 0, 25, 0, 19, "眼高 hₑ (m)", "幾何地平線弧長 (km)", v => v.toFixed(0), v => v.toFixed(0));
+    ctx.strokeStyle = "#1B2A4A"; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) {
+      const he = 25 * i / 100;
+      const d = R_E * Math.acos(R_E / (R_E + he)) / 1000;
+      i ? ctx.lineTo(X(he), Y(d)) : ctx.moveTo(X(he), Y(d));
+    }
+    ctx.stroke();
+    ctx.strokeStyle = "#B83232"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(X(0), Y(10)); ctx.lineTo(X(25), Y(10)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#117571";
+    ctx.beginPath(); ctx.arc(X(eye), Y(hor), 5.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "ray") renderRay();
+      if (btn.dataset.tab === "layer") renderLayer();
+      if (btn.dataset.tab === "sphere") renderSphere();
+    });
+  });
+
+  ["in-eye", "in-dt", "in-scale", "in-beta", "in-tx", "in-tz"].forEach(id =>
+    document.getElementById(id).addEventListener("input", renderRay)
+  );
+  ["in-layers", "in-lbeta", "in-ldt"].forEach(id =>
+    document.getElementById(id).addEventListener("input", renderLayer)
+  );
+  ["in-seye", "in-sturn"].forEach(id =>
+    document.getElementById(id).addEventListener("input", renderSphere)
+  );
+
+  const presets = {
+    base:   { eye: 0.50, dt: 20, scale: 0.02, beta: 0.28, tx: 280, tz: 0.65 },
+    stand:  { eye: 1.50, dt: 20, scale: 0.02, beta: 0.28, tx: 280, tz: 0.65 },
+    hot:    { eye: 0.50, dt: 30, scale: 0.02, beta: 0.28, tx: 280, tz: 0.65 },
+    ground: { eye: 0.50, dt: 20, scale: 0.02, beta: 0.38, tx: 280, tz: 0.65 },
+  };
+  document.querySelectorAll("[data-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const s = presets[btn.dataset.preset];
+      document.getElementById("in-eye").value = s.eye;
+      document.getElementById("in-dt").value = s.dt;
+      document.getElementById("in-scale").value = s.scale;
+      document.getElementById("in-beta").value = s.beta;
+      document.getElementById("in-tx").value = s.tx;
+      document.getElementById("in-tz").value = s.tz;
+      renderRay();
+    });
+  });
+  document.querySelectorAll("[data-seye]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("in-seye").value = btn.dataset.seye;
+      renderSphere();
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    if (document.getElementById("tab-ray").classList.contains("active")) renderRay();
+    if (document.getElementById("tab-layer").classList.contains("active")) renderLayer();
+    if (document.getElementById("tab-sphere").classList.contains("active")) renderSphere();
+  });
+
+  renderRay();
+})();
+</script>
+</body>
+</html>

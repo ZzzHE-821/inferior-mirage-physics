@@ -5,11 +5,13 @@ from math import log10, radians, tan
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+from reportlab.graphics.barcode import qr
 
 from src.analysis import BASE, EYE, TARGET_X, TARGET_Z, trajectory
 from src.physics_core import Profile
 
 
+SIMULATOR_URL = "https://zzzhe-821.github.io/inferior-mirage-physics/"
 NAVY = "#1B2A4A"
 TEAL = "#117571"
 RED = "#B83232"
@@ -299,6 +301,23 @@ def layer_risk_plot(risk_summary):
     return figure
 
 
+def qr_image(url=SIMULATOR_URL, module_px=14, border=2):
+    """Render a crisp dark-navy QR code Pillow image using ReportLab's built-in encoder."""
+    widget = qr.QrCodeWidget(url, barLevel="M")
+    widget.qr.make()
+    n = widget.qr.getModuleCount()
+    size = (n + 2 * border) * module_px
+    image = Image.new("RGB", (size, size), "white")
+    draw = ImageDraw.Draw(image)
+    for r in range(n):
+        for c in range(n):
+            if widget.qr.isDark(r, c):
+                x0 = (c + border) * module_px
+                y0 = (r + border) * module_px
+                draw.rectangle((x0, y0, x0 + module_px - 1, y0 + module_px - 1), fill=NAVY)
+    return image
+
+
 def render_figures(root, mapping, images, layers, vis_cells, sensitivity, scale_rows, sph_scan, risk_summary):
     outputs = (
         ("fig1_profile.png", profile_plot),
@@ -314,3 +333,4 @@ def render_figures(root, mapping, images, layers, vis_cells, sensitivity, scale_
     figures.mkdir(parents=True, exist_ok=True)
     for name, builder in outputs:
         builder().image.save(figures / name, dpi=(300, 300))
+    qr_image().save(figures / "fig_qr.png", dpi=(300, 300))

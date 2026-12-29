@@ -1,4 +1,4 @@
-"""產生 11 頁書面作品說明書（PDF、LaTeX 原始碼與 Overleaf 上傳包）。"""
+"""產生 12 頁書面作品說明書（PDF、Overleaf LaTeX 原始碼與上傳包）。"""
 
 from collections import Counter
 from math import acos, cos, degrees, floor, log10, radians, tan
@@ -21,9 +21,10 @@ from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, S
 
 from src.analysis import BASE, EYE
 from src.physics_core import EARTH_RADIUS
-from src.plotting import GRID, MUTED, NAVY, TEAL, font_path
+from src.plotting import GRID, MUTED, NAVY, SIMULATOR_URL, TEAL, font_path
 
 
+REPO_URL = "https://github.com/ZzzHE-821/inferior-mirage-physics"
 PAPER_URL = "https://siebrenvanderwerf.nl/docs/2011_AsphaltMirage_AO.pdf"
 NIST_URL = "https://emtoolbox.nist.gov/wavelength/documentation.asp"
 EARTH_URL = "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
@@ -121,7 +122,8 @@ def report_pages(
                 ("任務二 (III)：100 m、1 km、10 km", "第 5–6 頁（表 3–5, 圖 4）", "平面／球面反推、靜力氣壓比較與地平線上限"),
                 ("任務三 (IV)：誤差分析與改善證明", "第 7–8 頁（圖 5–6, 表 6–8）", "中點常值 vs 層內線性 n²、256 組漏判統計與 RK4 解析驗證"),
                 ("補充討論（一）（二）", "第 9–10 頁（圖 7–8, 表 9–11）", "不同眼高的可見性分區、參數敏感度與熱層尺度 H 掃描"),
-                ("結論、模型限制與參考資料", "第 11 頁", "總結各項模擬結果、模型假設限制、程式重現與參考文獻"),
+                ("結論、模型限制與參考資料", "第 11 頁", "總結各項模擬結果、模型假設限制與參考文獻"),
+                ("附錄 A：開源程式碼與互動模擬器", "第 12 頁", "GitHub 倉庫、鎖定環境重現指令與瀏覽器模擬器 QR Code"),
             ], (0.33, 0.25, 0.42)),
             ("h", "座標與三個容易搞混的距離"),
             ("p", "我們把眼睛放在 (0, hₑ)，x 軸水平朝遠方，z 軸垂直向上，路面設在 z = 0。仰角 α 從水平線算起，往上為正；俯角 β = −α。為了避免計算時把不同距離混在一起，報告裡分開記錄三個量：物距 xₛ（物體實際距離）、轉向距離 xₜ（彎曲光線最低點的位置），以及表觀距離 D（眼睛沿視線畫直線往回延伸，第一次撞到路面的距離）。球面模型中，水平距離改以地表弧長 Rφ 表示。"),
@@ -131,7 +133,8 @@ def report_pages(
         ("一、梯度折射率與光線行進模型（任務 I）", [
             ("p", "因為模型假設折射率只跟高度 z 有關，可以把路面上的空氣想像成很多片疊在一起的水平薄層。光線穿過每一片薄層的邊界時都會遵守司乃耳定律 n sin θ = 常數，其中 θ 是光線和垂直法線的夾角。改成從水平線算起的仰角 α（θ = 90° − α）後，就得到沿著整條光路都保持不變的量 q = n(z) cos α。"),
             ("p", "把 n(z) cos α = 常數對水平距離 x 微分，可以得到 (dn/dz)(dz/dx) cos α − n sin α (dα/dx) = 0；再把幾何斜率關係 dz/dx = tan α = sin α / cos α 代進去消掉 sin α 與 cos α，就整理出下面這組連續光線的微分方程："),
-            ("eq", "dz/dx = tan α，　dα/dx = (1/n) (dn/dz)"),
+            ("eq", "dz/dx = tan α，　dα/dx = (1/n) (dn/dz)",
+             r"\frac{dz}{dx} = \tan\alpha, \qquad \frac{d\alpha}{dx} = \frac{1}{n}\frac{dn}{dz}"),
             ("p", "光線在最接近地面的轉向點剛好呈水平（α = 0），因此轉向高度 zₜ 滿足 q = n(zₜ)。在這個專題裡，我們使用四階 Runge–Kutta（RK4）法從眼睛的位置往遠方一步一步推進，算出整條光線的軌跡 (x, z) 與斜率 tan α；RK4 的數值收斂階數會在第 8 頁用已知解析解驗證。"),
             ("fig", "fig2_rays.png"),
             ("caption", "圖 1　眼高 0.50 m、H = 0.02 m 時的光線路徑。左：固定 ΔT = 20 K 改變俯角（0.38° 超過臨界角直接觸地）；右：固定俯角 0.28° 改變地面溫差 ΔT（10 K 時折射彎曲不足而觸地）。"),
@@ -142,8 +145,10 @@ def report_pages(
         # Page 3: Task (II) part 1
         ("二、地表空氣折射率與形成條件（任務 II）", [
             ("p", "大太陽把柏油路曬熱之後，貼近路面的空氣溫度明顯高於上方。由理想氣體密度 ρ ∝ P/T 與稀薄氣體折射度 n − 1 ∝ ρ 可知，熱空氣分子比較疏，光走起來稍微快一點，折射率 n 比較小；光線從上方冷空氣斜斜往下進入熱空氣時，就會往折射率比較大的上方彎曲。我們參考 van der Werf（2011）研究公路蜃景所使用的指數溫度剖面，把背景氣溫設在 30 °C、標準氣壓 101,325 Pa 來計算。[1,2,5]"),
-            ("eq", "T(z) = T∞ + ΔT exp(−z / H)"),
-            ("eq", "n(z) = 1 + AP / T(z)，　dn/dz = APΔT exp(−z / H) / (H T²)"),
+            ("eq", "T(z) = T∞ + ΔT exp(−z / H)",
+             r"T(z) = T_{\infty} + \Delta T \exp\!\left(-\frac{z}{H}\right)"),
+            ("eq", "n(z) = 1 + AP / T(z)，　dn/dz = APΔT exp(−z / H) / (H T²)",
+             r"n(z) = 1 + \frac{AP}{T(z)}, \qquad \frac{dn}{dz} = \frac{AP\Delta T \exp(-z/H)}{H\,T(z)^{2}}"),
             ("table", [
                 ("符號", "使用數值", "說明與參考來源"),
                 ("A", "7.872 × 10⁻⁷ K/Pa", "乾空氣可見光折射係數（[1] 式 1，換算為 Pa）"),
@@ -155,7 +160,8 @@ def report_pages(
             ("fig", "fig1_profile.png"),
             ("caption", "圖 2　貼近地面 10 cm 內的溫度（左）與折射度 (n − 1) × 10⁶（右）。可以看出越貼地折射率越低。"),
             ("p", f"代入基準參數後，高度 z = 0、2、10 cm 的氣溫分別是 {profiles[0][1]:.2f}、{profiles[3][1]:.2f}、{profiles[6][1]:.2f} °C，折射率則是 {profiles[0][2]:.9f}、{profiles[3][2]:.9f}、{profiles[6][2]:.9f}。因為兩點之間的 n 只差到小數點後第五位左右，如果直接把兩個接近 1.00025 的數相減容易損失精度，所以程式裡先做代數化簡，再用 expm1 算溫差。"),
-            ("eq", "βc = arccos[n(0)/n(hₑ)] = 2 arcsin√[(n(hₑ) − n(0))/(2 n(hₑ))]，　Dc = hₑ / tan βc"),
+            ("eq", "βc = arccos[n(0)/n(hₑ)] = 2 arcsin√[(n(hₑ) − n(0))/(2 n(hₑ))]，　Dc = hₑ / tan βc",
+             r"\beta_{c} = \arccos\!\left[\frac{n(0)}{n(h_{e})}\right] = 2\arcsin\!\sqrt{\frac{n(h_{e}) - n(0)}{2\,n(h_{e})}}, \qquad D_{c} = \frac{h_{e}}{\tan\beta_{c}}"),
             ("p", f"下現海市蜃樓的幾何形成條件有兩個：第一，近地必須出現正的折射率梯度（dn/dz > 0，路面比上方空氣熱）；第二，視線的俯角要滿足 0 < β < βc，光線才能在碰到路面之前轉向。上式的 arcsin 形式是用半角恆等式 1 − cos βc = 2 sin²(βc/2) 改寫，用來避免 cos βc 非常接近 1 時的數值誤差。簡單對照論文照片：van der Werf [1] 在眼高約 1 m 的照片裡估計積水邊緣約在 160 m（當時路面略帶起伏）；同樣 1 m 眼高代入本平路基準得到 {edge_10:.1f} m，數量級一致。"),
         ]),
         # Page 4: Task (II) part 2
@@ -167,7 +173,7 @@ def report_pages(
             ("fig", "fig3_images.png"),
             ("caption", "圖 3　基準設定（hₑ = 0.50 m、ΔT = 20 K、H = 0.02 m）下，物距 280 m、物高 0.65 m 的兩條成像光路（左），以及固定 280 m 時物高對觀測仰角的關係（右）。"),
             ("h", "正像、倒像與表觀積水邊緣"),
-            ("p", f"我們利用光路可逆原理從眼睛反向射光，找出距離 280 m、高 0.65 m 的物點所對應的兩個觀測仰角："),
+            ("p", "我們利用光路可逆原理從眼睛反向射光，找出距離 280 m、高 0.65 m 的物點所對應的兩個觀測仰角："),
             ("p", f"1. 正像（上方直達光）：仰角 {(-direct[3]):+.5f}°，在物平面上的斜率 dz/dα = {direct[4]:+.2f} m/°。斜率為正代表物體越高，視線也要抬越高，所以影像方向和實物一樣。"),
             ("p", f"2. 倒像（下方彎曲光）：仰角 {(-inverse[3]):+.5f}°，在物平面上的斜率 dz/dα = {inverse[4]:+.2f} m/°。斜率為負代表物體越高的地方反而要往下看，所以看到的是倒過來的虛像；這道光線最低點離地 {inverse[5]*1000:.2f} mm，把它的視線往回直線延長到路面 hₑ / tan({inverse[3]:.5f}°) 約落在 {near:.1f} m。"),
             ("p", "從圖 3 右圖也能看出一個轉折點：在該曲線上斜率由負轉正的極小值位置，就是這條距離下能看到的最矮高度；低於這個高度的物體不會有光線連到眼睛。不同眼高下整個平面的可見分區變化，會在第 9 頁補充討論（一）呈現。"),
@@ -175,7 +181,8 @@ def report_pages(
         # Page 5: Task II (III) part 1
         ("三、100 m、1 km 與 10 km 的成像條件（任務二 III）", [
             ("p", "固定背景 30 °C、P₀ = 101,325 Pa 與 H = 0.02 m，我們用表觀路面交點 D 反推需要的地面溫差 ΔT。除了剛好擦地 zₜ = 0 的極限，也另外算了一組離地 5 mm 轉向的案例。平面模型直接解 n(zₜ) = n(hₑ) cos β；球面模型則設 φ = D/R、r = R + z，加上靜力大氣壓強公式，由球對稱守恆量 n(r) r cos α = 常數兩邊同除以 R，改寫成 Q(z) cos α = q（其中 Q(z) = n(z)(1 + z/R)）："),
-            ("eq", "P(z) = P₀ exp[−(g / Rₐ) ∫₀ᶻ dz′ / T(z′)]，　tan β = [hₑ + R(1 − cos φ)] / (R sin φ)"),
+            ("eq", "P(z) = P₀ exp[−(g / Rₐ) ∫₀ᶻ dz′ / T(z′)]，　tan β = [hₑ + R(1 − cos φ)] / (R sin φ)",
+             r"P(z) = P_{0}\exp\!\left(-\frac{g}{R_{a}}\int_{0}^{z}\frac{dz'}{T(z')}\right), \qquad \tan\beta = \frac{h_{e} + R(1 - \cos\phi)}{R\sin\phi}"),
             ("table", table_distance(distances), (0.10, 0.15, 0.09, 0.14, 0.15, 0.16, 0.21)),
             ("caption", "表 3　平面與球面模型反推 100 m、1 km、10 km 的結果（共 14 組，10 km 球面改用眼高 20 m 的原因見下頁）。最右欄為光路最低點距離，表觀距離 D 在第二欄。"),
             ("h", "為什麼遠距離不能只用平面等壓模型？"),
@@ -208,7 +215,8 @@ def report_pages(
         ("四、分層計算誤差與改善證明（任務三 IV）", [
             ("p", f"把高度 0 到 0.50 m 均分成 N = 10–1280 層，用眼高 0.50 m、俯角 0.28°、ΔT = 20 K 測試兩種分層方法。因為靠近轉向點時 n² − q² ∝ (z − zₜ) = u²，我們做變數代換 z = zₜ + u² 後分母開根號的 u 剛好和 dz = 2u du 約掉，消除奇異點，再用 8192 格 Simpson 積分算出精確參考解：zₜ = {linear[7]*1000:.6f} mm、xₜ = {linear[8]:.6f} m（和 4096 格的結果相差不到 10⁻⁸ m）。"),
             ("p", "舊的中點常值法把每一層當成均勻空氣，轉向只能卡在層與層的邊界；只要層切得比熱層厚，光線甚至會漏判轉向直接撞地。改成層內線性 n² 法後，每一層端點的 n² 用直線連接，轉向可以發生在層中間，而且這層的水平距離剛好有精確的積分公式："),
-            ("eq", "Δx = 2 q Δz / [√(n上² − q²) + √(n下² − q²)]"),
+            ("eq", "Δx = 2 q Δz / [√(n上² − q²) + √(n下² − q²)]",
+             r"\Delta x = \frac{2q\,\Delta z}{\sqrt{n_{\text{上}}^{2} - q^{2}} + \sqrt{n_{\text{下}}^{2} - q^{2}}}"),
             ("fig", "fig7_error.png"),
             ("caption", "圖 5　0.28° 射線的轉向高度與距離誤差（log-log）。中點常值法在 10、20 層漏判轉向，因此圖上缺了這兩點。"),
             ("table", [
@@ -263,7 +271,8 @@ def report_pages(
         # Page 10: Supplementary Discussion 2
         ("補充討論（二）：參數敏感度與熱層尺度 H", [
             ("p", "我們想知道眼高 hₑ、地面溫差 ΔT、熱層尺度 H、背景氣溫 T∞ 與氣壓 P₀ 當中，到底是誰最左右積水近緣的距離。因為基準設定 hₑ ≫ H（0.50 m 是 0.02 m 的 25 倍），眼高處氣溫已接近 T∞，兩端折射率差 Δn ≈ (AP / T∞²) ΔT 與 ΔT 近似成正比；俯角很小時 Dc ≈ hₑ / √(2Δn/n)，用大一微積分對數全微分估算一下："),
-            ("eq", "δDc / Dc ≈ δhₑ / hₑ − (1/2) δ(ΔT) / ΔT"),
+            ("eq", "δDc / Dc ≈ δhₑ / hₑ − (1/2) δ(ΔT) / ΔT",
+             r"\frac{\delta D_{c}}{D_{c}} \approx \frac{\delta h_{e}}{h_{e}} - \frac{1}{2}\frac{\delta(\Delta T)}{\Delta T}"),
             ("p", "意思是近緣大致和眼高成正比，對地面溫差則是 −1/2 次方關係；如果溫差多 10%，近緣會往近處移約 5%。下面我們一次只微調一個參數，並順便加入實際量角時的讀值誤差（俯角 ±0.01°，依 δDc ≈ −Dc² δβ / hₑ 會被放大成距離誤差）："),
             ("table", [
                 ("參數", "基準值", "微調範圍", "近緣下界 (m)", "近緣上界 (m)", "變化寬度 (m)"),
@@ -281,7 +290,7 @@ def report_pages(
             ("caption", "表 11　固定 ΔT = 20 K、眼高 0.50 m 時，不同熱層尺度 H 對應的地面梯度、臨界角、近緣與 0.28° 射線轉向位置。"),
             ("p", f"從表 10 跟表 11 可以看到一個很有趣的差別：在 H 還遠小於眼高時，把它微調 ±20%，近緣變化不到 {max(h_sens[6], 0.001):.3f} m，看起來好像沒影響；但如果從圖 8 右圖把 H 由 0.005 m 增厚到 0.20 m，同樣 0.28° 光線的轉向高度卻從 {scale_rows[0][4]:.2f} mm 升到 {scale_rows[-1][4]:.2f} mm，轉向距離也從 {scale_rows[0][5]:.1f} m 變到 {scale_rows[-1][5]:.1f} m，會直接影響遠景能不能看到倒像。"),
         ]),
-        # Page 11: Conclusion, limits, references, and room for optional additions
+        # Page 11: Conclusion, limits, references
         ("五、結論、模型限制與參考資料", [
             ("h", "結論"),
             ("p", f"1. 貼地熱空氣讓折射率往上遞增，俯角小於臨界角的光線就會在碰地前轉向，形成下現海市蜃樓與倒像；基準設定下臨界俯角約 {degrees(beta):.3f}°、近緣約 {edge:.1f} m，280 m 高 0.65 m 的物點會同時出現正像與下方倒像。"),
@@ -290,8 +299,6 @@ def report_pages(
             ("p", f"4. 補充討論顯示，眼高由 1.5 m 降到 0.5 m 時雙像範圍增加約 {double_gain_pct}%；近緣距離最受眼高與溫差影響，熱層尺度 H 則主要改變轉向高度與遠景倒像位置。"),
             ("h", "模型限制"),
             ("p", "本模型假設路面平坦、空氣水平均勻且乾燥，沒有模擬風場、濕度、波長色散與熱空氣湍流造成的閃爍；實際在馬路上看到的影像對比與邊界清晰度，會受這些環境條件影響。[1,2,5]"),
-            ("h", "程式重現方式"),
-            ("p", "在專案資料夾執行 python main.py 就會重新跑完所有模擬、產出 14 份 CSV、8 張 300 DPI 圖表、LaTeX 檔與這份 11 頁 PDF（如果有裝 Tectonic 也能加 --latex 編譯）。如果想自己改參數試玩，可以跑 simulate.py；檢查腳本放在 checks/verify_unit.py 跟 checks/verify_boundaries.py。"),
             ("h", "參考資料"),
             ("ref", ("[1] van der Werf, S. Y. (2011). Noninverted images in inferior mirages. Applied Optics 50, F12–F15.", PAPER_URL)),
             ("ref", ("[2] NIST. Index of Refraction of Air. Engineering Metrology Toolbox.", NIST_URL)),
@@ -299,13 +306,37 @@ def report_pages(
             ("ref", ("[4] NASA Glenn Research Center. Earth Atmosphere Model, Metric Units.", AIR_URL)),
             ("ref", ("[5] Zhou, H. et al. (2011). Road surface mirage: A bunch of hot air? Chin. Sci. Bull. 56, 962–968.", ALT_URL)),
         ]),
+        # Page 12: Appendix A (matching user's screenshot style)
+        ("A　開源程式碼與精簡重現說明", [
+            ("rule",),
+            ("p", f"本專題完整 Python 程式碼、數據輸出表（14 份 CSV）、300 DPI 圖表、Overleaf LaTeX 原始檔與線上互動模擬器皆開源託管於 GitHub：{REPO_URL}。專案根目錄同時提供主要相依清單（requirements.txt）與精確版本鎖定檔（requirements-lock.txt，記錄實際執行之 Python 3.14.6、Windows 11 環境與所有間接依賴；核心套件為 NumPy 2.3.5、Pillow 13.0.0、ReportLab 4.4.10），完整檔案結構詳見 README.md。於虛擬環境安裝鎖定依賴後，執行下列指令即可重現本報告全部表格與圖表："),
+            ("code", [
+                "pip install -r requirements-lock.txt              # Install locked environment",
+                "python main.py                                    # Reproduce CSVs, figs, PDF & LaTeX",
+                "python simulate.py conditions --target-x 280 --target-z 0.65  # Interactive CLI",
+                "python checks/verify_unit.py                      # Verify physics guards & outputs",
+                "python checks/verify_boundaries.py                # Verify spherical RK4 cases",
+            ]),
+            ("qr_card",
+             "線上互動式物理模擬器（瀏覽器即時演算版）",
+             [
+                 f"掃描右側 QR Code 或開啟：{SIMULATOR_URL}",
+                 "內建 RK4 數值積分、層內線性 n² 分層比較與球面地平線反推，可即時調整眼高 hₑ、地面溫差 ΔT、熱層尺度 H 與俯角 β，動態觀察光線轉向、280 m 正倒雙像與分層誤差。",
+             ],
+             "fig_qr.png"),
+        ]),
     ]
 
 
 def _register_report_fonts():
-    """Register serif body font (matching academic booktabs style) and bold heading font."""
+    """Register serif body font, bold heading font, and monospace font."""
     font_dir = Path(font_path()).parent
     pdfmetrics.registerFont(TTFont("HeadingBold", font_path(True)))
+    mono_font = "Courier"
+    consola = font_dir / "consola.ttf"
+    if consola.exists():
+        pdfmetrics.registerFont(TTFont("ReportMono", str(consola)))
+        mono_font = "ReportMono"
     candidates = (
         ("ReportSerif", font_dir / "NotoSerifTC-VF.ttf", None, True),
         ("ReportSerif", font_dir / "mingliu.ttc", 1, False),
@@ -315,12 +346,12 @@ def _register_report_fonts():
         if path.exists():
             font = TTFont(name, str(path)) if sub_idx is None else TTFont(name, str(path), subfontIndex=sub_idx)
             pdfmetrics.registerFont(font)
-            return name, "HeadingBold", full_math
-    return "HeadingBold", "HeadingBold", False
+            return name, "HeadingBold", mono_font, full_math
+    return "HeadingBold", "HeadingBold", mono_font, False
 
 
 def report_pdf(path, pages, figures):
-    body_font, heading_font, full_math = _register_report_fonts()
+    body_font, heading_font, mono_font, full_math = _register_report_fonts()
     ink = colors.HexColor("#111111")
     styles = {
         "title": ParagraphStyle("Title", fontName=heading_font, fontSize=19.5, leading=26, spaceAfter=8, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
@@ -330,6 +361,9 @@ def report_pdf(path, pages, figures):
         "eq": ParagraphStyle("Equation", fontName=body_font, fontSize=10.3, leading=15.5, spaceBefore=2, spaceAfter=5, leftIndent=0, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
         "caption": ParagraphStyle("Caption", fontName=body_font, fontSize=8.5, leading=12.2, spaceBefore=2, spaceAfter=5, wordWrap="CJK", textColor=colors.HexColor(MUTED)),
         "ref": ParagraphStyle("Reference", fontName=body_font, fontSize=8.6, leading=12.6, spaceAfter=3, wordWrap="CJK", textColor=colors.HexColor(TEAL)),
+        "code": ParagraphStyle("Code", fontName=mono_font, fontSize=7.8, leading=12.6, textColor=colors.HexColor("#1F2D3D")),
+        "card_title": ParagraphStyle("CardTitle", fontName=heading_font, fontSize=10.4, leading=15.0, spaceAfter=4, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
+        "card_body": ParagraphStyle("CardBody", fontName=body_font, fontSize=9.1, leading=14.2, spaceAfter=2, wordWrap="CJK", textColor=ink),
     }
     body = []
     width = 505
@@ -346,9 +380,28 @@ def report_pdf(path, pages, figures):
                 .replace("≈", "≒")
                 .replace("≫", " >> ")
             )
+        urls = []
+
+        def hold_url(match):
+            url = match.group(0).rstrip("。，、；：）」』")
+            trailing = match.group(0)[len(url):]
+            idx = len(urls)
+            urls.append(url)
+            return f"\x00URL{idx}\x00{trailing}"
+
+        value = re.sub(r"https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+", hold_url, value)
         value = escape(value)
+        value = value.replace("hₑ,min", "h<sub>e,min</sub>")
+        value = re.sub("βc", "β<sub>c</sub>", value)
+        value = re.sub("Dc", "D<sub>c</sub>", value)
+        value = re.sub("T∞", "T<sub>∞</sub>", value)
         value = re.sub("[₀₁₂₃₄₅₆₇₈₉ₐₑₛₜₕᶜ]+", lambda m: f"<sub>{m[0].translate(sub_map)}</sub>", value)
         value = re.sub("[⁻¹²³⁴⁵⁶⁷⁸⁹⁰ᶻ]+", lambda m: f"<super>{m[0].translate(sup_map)}</super>", value)
+        for idx, url in enumerate(urls):
+            value = value.replace(
+                f"\x00URL{idx}\x00",
+                f'<link href="{escape(url)}" color="{TEAL}">{escape(url)}</link>',
+            )
         return value
 
     for page_idx, (title, blocks) in enumerate(pages):
@@ -357,6 +410,58 @@ def report_pdf(path, pages, figures):
         body.append(Paragraph(escape(title), styles["title"]))
         for block in blocks:
             kind = block[0]
+            if kind == "rule":
+                rule_tbl = Table([[""]], colWidths=[width], rowHeights=[2])
+                rule_tbl.setStyle(TableStyle([
+                    ("LINEBELOW", (0, 0), (-1, -1), 0.7, colors.HexColor(GRID)),
+                    ("TOPPADDING", (0, 0), (-1, -1), 0),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                ]))
+                body.extend((rule_tbl, Spacer(1, 10)))
+                continue
+            if kind == "code":
+                lines_html = "<br/>".join(escape(line).replace(" ", "&nbsp;") for line in block[1])
+                code_tbl = Table(
+                    [[Paragraph(lines_html, styles["code"])]],
+                    colWidths=[width],
+                    hAlign="LEFT",
+                )
+                code_tbl.setStyle(TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F4F7FA")),
+                    ("BOX", (0, 0), (-1, -1), 0.7, colors.HexColor("#D4DEE8")),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]))
+                body.extend((Spacer(1, 4), code_tbl, Spacer(1, 12)))
+                continue
+            if kind == "qr_card":
+                card_title, card_lines, qr_name = block[1], block[2], block[3]
+                left_content = [Paragraph(escape(card_title), styles["card_title"])]
+                for ln in card_lines:
+                    left_content.append(Paragraph(markup(ln), styles["card_body"]))
+                qr_img = Image(str(figures / qr_name), width=76, height=76)
+                card_tbl = Table(
+                    [[left_content, qr_img]],
+                    colWidths=[width - 98, 98],
+                    hAlign="LEFT",
+                )
+                card_tbl.setStyle(TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFBFC")),
+                    ("BOX", (0, 0), (-1, -1), 0.8, colors.HexColor("#D4DEE8")),
+                    ("ROUNDEDCORNERS", [6, 6, 6, 6]),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("ALIGN", (1, 0), (1, 0), "RIGHT"),
+                    ("LEFTPADDING", (0, 0), (0, 0), 12),
+                    ("RIGHTPADDING", (0, 0), (0, 0), 8),
+                    ("LEFTPADDING", (1, 0), (1, 0), 4),
+                    ("RIGHTPADDING", (1, 0), (1, 0), 10),
+                    ("TOPPADDING", (0, 0), (-1, -1), 10),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+                ]))
+                body.extend((card_tbl, Spacer(1, 6)))
+                continue
             if kind == "fig":
                 value = block[1]
                 location = str(figures / value)
@@ -391,7 +496,6 @@ def report_pdf(path, pages, figures):
                     body_cells.append(cells)
                 table = Table(body_cells, colWidths=[width * x for x in sizing], repeatRows=1, hAlign="LEFT")
                 pad_v = 1.6 if page_idx == 6 else 3.8
-                # Academic booktabs three-line table (matches reference screenshot).
                 table.setStyle(TableStyle([
                     ("VALIGN", (0, 0), (-1, -1), "TOP" if count == 3 else "MIDDLE"),
                     ("LINEABOVE", (0, 0), (-1, 0), 1.0, ink),
@@ -423,74 +527,199 @@ def report_pdf(path, pages, figures):
 
 
 def tex_report(report_dir, figures, pages):
-    def tex(value):
-        swaps = {
-            "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_",
-            "⁰": r"\textsuperscript{0}", "¹": r"\textsuperscript{1}", "²": r"\textsuperscript{2}",
-            "³": r"\textsuperscript{3}", "⁴": r"\textsuperscript{4}", "⁵": r"\textsuperscript{5}",
-            "⁶": r"\textsuperscript{6}", "⁷": r"\textsuperscript{7}", "⁸": r"\textsuperscript{8}",
-            "⁹": r"\textsuperscript{9}", "⁻": r"\textsuperscript{\ensuremath{-}}", "ᶻ": r"\textsuperscript{z}",
-            "₀": r"\textsubscript{0}", "₁": r"\textsubscript{1}", "₂": r"\textsubscript{2}",
-            "₃": r"\textsubscript{3}", "₄": r"\textsubscript{4}", "₅": r"\textsubscript{5}",
-            "₆": r"\textsubscript{6}", "₇": r"\textsubscript{7}", "₈": r"\textsubscript{8}",
-            "₉": r"\textsubscript{9}", "ₐ": r"\textsubscript{a}", "ₑ": r"\textsubscript{e}",
-            "ₛ": r"\textsubscript{s}", "ₜ": r"\textsubscript{t}", "ₕ": r"\textsubscript{h}",
-            "ᶜ": r"\textsubscript{c}", "∞": r"\ensuremath{\infty}", "√": r"\ensuremath{\surd}",
-            "∫": r"\ensuremath{\int}", "′": r"\ensuremath{\prime}", "″": r"\ensuremath{\prime\prime}",
-            "α": r"\ensuremath{\alpha}", "β": r"\ensuremath{\beta}", "θ": r"\ensuremath{\theta}",
-            "δ": r"\ensuremath{\delta}", "Δ": r"\ensuremath{\Delta}", "φ": r"\ensuremath{\phi}",
-            "π": r"\ensuremath{\pi}", "ρ": r"\ensuremath{\rho}", "∝": r"\ensuremath{\propto}",
-            "−": r"\ensuremath{-}", "≤": r"\ensuremath{\leq}",
-            "≥": r"\ensuremath{\geq}", "≈": r"\ensuremath{\approx}", "±": r"\ensuremath{\pm}",
-            "×": r"\ensuremath{\times}", "→": r"\ensuremath{\rightarrow}",
-            "°": r"\ensuremath{{}^{\circ}}", "≫": r"\ensuremath{\gg}",
-        }
-        return "".join(swaps.get(char, char) for char in value)
+    sup_chars = {"⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-", "ᶻ": "z"}
+    sub_chars = {"₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "ₐ": "a", "ₑ": "e", "ₛ": "s", "ₜ": "t", "ₕ": "h", "ᶜ": "c"}
+    swaps = {
+        "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_",
+        "∞": r"\ensuremath{\infty}", "√": r"\ensuremath{\surd}",
+        "∫": r"\ensuremath{\int}", "′": r"\ensuremath{\prime}", "″": r"\ensuremath{\prime\prime}",
+        "α": r"\ensuremath{\alpha}", "β": r"\ensuremath{\beta}", "θ": r"\ensuremath{\theta}",
+        "δ": r"\ensuremath{\delta}", "Δ": r"\ensuremath{\Delta}", "φ": r"\ensuremath{\phi}",
+        "π": r"\ensuremath{\pi}", "ρ": r"\ensuremath{\rho}", "∝": r"\ensuremath{\propto}",
+        "−": r"\ensuremath{-}", "≤": r"\ensuremath{\leq}",
+        "≥": r"\ensuremath{\geq}", "≈": r"\ensuremath{\approx}", "±": r"\ensuremath{\pm}",
+        "×": r"\ensuremath{\times}", "→": r"\ensuremath{\rightarrow}",
+        "°": r"\ensuremath{{}^{\circ}}", "≫": r"\ensuremath{\gg}",
+    }
 
-    content = [r"""\documentclass[10.5pt,a4paper,fontset=none]{ctexart}
-\usepackage[margin=1.55cm,top=1.4cm,bottom=1.65cm]{geometry}
-\usepackage{booktabs,tabularx,graphicx,amsmath,xcolor,hyperref,fancyhdr}
-\IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont{Noto Serif CJK TC}}{%
-  \IfFontExistsTF{Microsoft JhengHei}{\setCJKmainfont{Microsoft JhengHei}}{\setCJKmainfont{FandolSong-Regular}}}
+    def tex_plain(segment):
+        out = []
+        i = 0
+        n = len(segment)
+        while i < n:
+            if segment.startswith("hₑ,min", i):
+                out.append(r"\ensuremath{h_{e,\min}}")
+                i += 6
+            elif segment.startswith("βc", i):
+                out.append(r"\ensuremath{\beta_{c}}")
+                i += 2
+            elif segment.startswith("Dc", i):
+                out.append(r"\ensuremath{D_{c}}")
+                i += 2
+            elif segment.startswith("T∞", i):
+                out.append(r"\ensuremath{T_{\infty}}")
+                i += 2
+            elif segment[i] in sup_chars:
+                run = []
+                while i < n and segment[i] in sup_chars:
+                    run.append(sup_chars[segment[i]])
+                    i += 1
+                out.append(r"\ensuremath{^{" + "".join(run) + "}}")
+            elif segment[i] in sub_chars:
+                run = []
+                while i < n and segment[i] in sub_chars:
+                    run.append(sub_chars[segment[i]])
+                    i += 1
+                out.append(r"\ensuremath{_{" + "".join(run) + "}}")
+            else:
+                out.append(swaps.get(segment[i], segment[i]))
+                i += 1
+        return "".join(out)
+
+    def tex(value):
+        parts = []
+        last = 0
+        for match in re.finditer(r"https?://[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+", value):
+            url = match.group(0).rstrip("。，、；：）」』")
+            trailing = match.group(0)[len(url):]
+            if match.start() > last:
+                parts.append(tex_plain(value[last:match.start()]))
+            parts.append(r"\href{" + url + r"}{\url{" + url + "}}")
+            if trailing:
+                parts.append(tex_plain(trailing))
+            last = match.end()
+        if last < len(value):
+            parts.append(tex_plain(value[last:]))
+        return "".join(parts)
+
+    def tex_code_line(line):
+        return "".join({
+            "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#",
+            "_": r"\_", "{": r"\{", "}": r"\}", " ": r"\ ",
+        }.get(ch, ch) for ch in line)
+
+    content = [r"""% !TEX program = xelatex
+\documentclass[10pt,a4paper,fontset=none]{ctexart}
+\usepackage[margin=1.55cm,top=1.35cm,bottom=1.6cm,footskip=18pt]{geometry}
+\usepackage{booktabs,tabularx,array,graphicx,amsmath,amssymb,xcolor,hyperref,fancyhdr,tcolorbox}
+\IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK TC}}{%
+  \IfFontExistsTF{Noto Serif CJK SC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK SC}}{%
+    \setCJKmainfont[AutoFakeBold=2.0]{FandolSong-Regular}}}
+\IfFontExistsTF{Noto Sans CJK TC}{\setCJKsansfont[AutoFakeBold=2.0]{Noto Sans CJK TC}}{%
+  \IfFontExistsTF{Noto Sans CJK SC}{\setCJKsansfont[AutoFakeBold=2.0]{Noto Sans CJK SC}}{%
+    \setCJKsansfont[AutoFakeBold=2.0]{FandolHei-Regular}}}
+\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.84]{DejaVu Sans Mono}}{}
+\definecolor{navy}{HTML}{1B2A4A}
+\definecolor{teal}{HTML}{117571}
+\definecolor{muted}{HTML}{4F5D70}
+\definecolor{codebg}{HTML}{F4F7FA}
+\definecolor{cardbg}{HTML}{FAFBFC}
+\definecolor{bordergray}{HTML}{D4DEE8}
+\definecolor{rulegray}{HTML}{D5DCDF}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{3.5pt}
+\setlength{\parskip}{3pt}
 \setlength{\emergencystretch}{2em}
 \setlength{\headheight}{14pt}
+\setlength{\tabcolsep}{4pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
 \pagestyle{fancy}
 \fancyhf{}
 \rfoot{\thepage}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\footrulewidth}{0pt}
-\definecolor{navy}{HTML}{1B2A4A}
-\hypersetup{colorlinks=true,urlcolor=navy}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy}
+\newcommand{\reporttitle}[1]{{\LARGE\sffamily\bfseries\color{navy}#1}\par\medskip}
+\newcommand{\reportheading}[1]{\medskip{\large\sffamily\bfseries\color{navy}#1}\par\smallskip}
 \begin{document}"""]
+
     for page_idx, (title, blocks) in enumerate(pages):
         if page_idx:
             content.append(r"\clearpage")
-        content.append(r"{\LARGE\bfseries\color{navy} " + tex(title) + r"}\par\medskip")
+        compact_page = page_idx in (6, 9)
+        if page_idx == 6:
+            content.append(r"{\setlength{\parskip}{2pt}\renewcommand{\arraystretch}{0.92}\setlength{\tabcolsep}{3pt}")
+        elif page_idx == 9:
+            content.append(r"{\setlength{\parskip}{2.2pt}\renewcommand{\arraystretch}{0.94}\setlength{\tabcolsep}{3.5pt}")
+        content.append(r"\reporttitle{" + tex(title) + "}")
+
         for block in blocks:
             kind = block[0]
-            if kind == "fig":
-                content.append(r"\centerline{\includegraphics[width=.91\linewidth]{figures/" + block[1] + "}}")
+            if kind == "rule":
+                content.append(r"\vspace{-4pt}\textcolor{rulegray}{\rule{\linewidth}{0.6pt}}\par\medskip")
+            elif kind == "code":
+                body_lines = r" \\".join(tex_code_line(line) for line in block[1])
+                content.append(
+                    r"\begin{tcolorbox}[colback=codebg,colframe=bordergray,boxrule=0.6pt,arc=2pt,"
+                    r"left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=6pt,after skip=10pt]"
+                    r"{\ttfamily\scriptsize\raggedright " + body_lines + r"}\end{tcolorbox}"
+                )
+            elif kind == "qr_card":
+                card_title, card_lines, qr_name = block[1], block[2], block[3]
+                left_tex = r"{\normalsize\sffamily\bfseries\color{navy}" + tex(card_title) + r"}\par\vspace{4pt}"
+                left_tex += r"\par\vspace{2pt}".join(r"{\small " + tex(ln) + "}" for ln in card_lines)
+                content.append(
+                    r"\begin{tcolorbox}[colback=cardbg,colframe=bordergray,boxrule=0.8pt,arc=6pt,"
+                    r"left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=4pt,after skip=4pt]"
+                    r"\begin{minipage}[c]{0.78\linewidth}" + left_tex + r"\end{minipage}\hfill"
+                    r"\begin{minipage}[c]{0.20\linewidth}\raggedleft"
+                    r"\includegraphics[width=2.3cm]{figures/" + qr_name + r"}\end{minipage}"
+                    r"\end{tcolorbox}"
+                )
+            elif kind == "fig":
+                if page_idx == 6:
+                    img_frac = ".62"
+                elif page_idx == 9:
+                    img_frac = ".75"
+                elif page_idx in (2, 3):
+                    img_frac = ".82"
+                else:
+                    img_frac = ".88"
+                content.append(r"\centerline{\includegraphics[width=" + img_frac + r"\linewidth]{figures/" + block[1] + "}}")
             elif kind == "table":
                 rows = block[1]
                 columns = len(rows[0])
                 if columns == 3:
-                    environment, specification = "tabularx", "lXX"
+                    w0, w1 = (0.31, 0.23) if page_idx == 0 else (0.18, 0.34)
+                    environment = "tabularx"
+                    specification = (
+                        r">{\raggedright\arraybackslash}p{" + f"{w0:.2f}" + r"\linewidth}"
+                        r">{\raggedright\arraybackslash}p{" + f"{w1:.2f}" + r"\linewidth}"
+                        r">{\raggedright\arraybackslash}X"
+                    )
+                    font_cmd = r"\footnotesize"
+                    extra_sep = ""
                 else:
                     environment = "tabular*"
                     spec = "l" + ("r" * (columns - 1))
                     specification = r"@{\extracolsep{\fill}}" + spec
-                content.append(r"{\footnotesize\begin{" + environment + r"}{\linewidth}{" + specification + r"}\toprule")
+                    font_cmd = r"\scriptsize" if (columns >= 7 or page_idx == 6) else r"\footnotesize"
+                    extra_sep = r"\setlength{\tabcolsep}{3pt}" if columns >= 6 else ""
+                content.append(
+                    "{" + font_cmd + extra_sep + r"\begin{" + environment + r"}{\linewidth}{" + specification + r"}\toprule"
+                )
                 for i, row in enumerate(rows):
                     content.append(" & ".join(tex(cell) for cell in row) + r" \\" + (r" \midrule" if i == 0 else ""))
-                content.append(r"\bottomrule\end{" + environment + r"}}\par")
+                content.append(r"\bottomrule\end{" + environment + r"}}\par\smallskip")
             elif kind == "ref":
                 label, url = block[1]
                 content.append(r"{\small\href{" + url + "}{" + tex(label) + r"}}\par")
+            elif kind == "eq":
+                latex_math = block[2] if len(block) >= 3 else tex(block[1])
+                content.append(r"{\color{navy}\[" + latex_math + r"\]}")
+            elif kind == "h":
+                content.append(r"\reportheading{" + tex(block[1]) + "}")
+            elif kind == "subtitle":
+                content.append(r"{\large\color{teal}" + tex(block[1]) + r"}\par\smallskip")
+            elif kind == "caption":
+                content.append(r"{\footnotesize\color{muted}" + tex(block[1]) + r"}\par\smallskip")
             else:
-                style = {"subtitle": r"\large", "h": r"\large\bfseries", "caption": r"\footnotesize", "eq": r"\color{navy}"}.get(kind, "")
-                content.append("{" + style + " " + tex(block[1]) + r"}\par")
+                content.append(tex(block[1]) + r"\par")
+
+        if compact_page:
+            content.append("}")
+
     content.append(r"\end{document}")
     source = report_dir / "main.tex"
     source.write_text("\n".join(content) + "\n", encoding="utf-8")
