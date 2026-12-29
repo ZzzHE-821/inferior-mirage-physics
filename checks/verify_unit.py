@@ -132,7 +132,9 @@ def test_raw_and_deliverables():
     tex = tex_path.read_text(encoding="utf-8")
     for bad_token in ("θ", "ρ", "∝", "≫", "≤", "≥", "≈", "√", "∫", "h_e", "T_∞", "P_0", "Δn_req", "Δn_hydro", "turn_distance", "zzzhe-821.github.io"):
         assert bad_token not in tex, f"Unexpected raw token in main.tex: {bad_token}"
-    assert r"\ensuremath{\theta}" in tex
+    assert r"\theta" in tex
+    assert tex.count(r"\begin{equation}") == 7 and tex.count(r"\end{equation}") == 7
+    assert "$$" not in tex, "Accidental adjacent $$ in main.tex"
     assert "https://github.com/ZzzHE-821/inferior-mirage-physics" in tex
     assert r"n_{\mathrm{top}}" in tex
     assert "tcolorbox" in tex and "fig_qr.png" in tex and r"\begin{document}" in tex

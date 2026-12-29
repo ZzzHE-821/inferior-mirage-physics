@@ -134,8 +134,8 @@ def report_pages(
             ("p", "因為模型假設折射率只跟高度 z 有關，可以把路面上的空氣想像成很多片疊在一起的水平薄層。光線穿過每一片薄層的邊界時都會遵守司乃耳定律 n sin θ = 常數，其中 θ 是光線和垂直法線的夾角。改成從水平線算起的仰角 α（θ = 90° − α）後，就得到沿著整條光路都保持不變的量 q = n(z) cos α。"),
             ("p", "把 n(z) cos α = 常數對水平距離 x 微分，可以得到 (dn/dz)(dz/dx) cos α − n sin α (dα/dx) = 0；再把幾何斜率關係 dz/dx = tan α = sin α / cos α 代進去消掉 sin α 與 cos α，就整理出下面這組連續光線的微分方程："),
             ("eq", "dz/dx = tan α，　dα/dx = (1/n) (dn/dz)",
-             r"\frac{dz}{dx} = \tan\alpha, \qquad \frac{d\alpha}{dx} = \frac{1}{n}\frac{dn}{dz}",
-             r"\frac{dz}{dx} = \tan\alpha,\quad\quad \frac{d\alpha}{dx} = \frac{1}{n}\frac{dn}{dz}"),
+             r"\frac{dz}{dx} = \tan\alpha, \qquad \frac{d\alpha}{dx} = \frac{1}{n}\frac{dn}{dz}.",
+             r"\frac{dz}{dx} = \tan\alpha,\quad\quad \frac{d\alpha}{dx} = \frac{1}{n}\frac{dn}{dz}."),
             ("p", "光線在最接近地面的轉向點剛好呈水平（α = 0），因此轉向高度 zₜ 滿足 q = n(zₜ)。在這個專題裡，我們使用四階 Runge–Kutta（RK4）法從眼睛的位置往遠方一步一步推進，算出整條光線的軌跡 (x, z) 與斜率 tan α；RK4 的數值收斂階數會在第 8 頁用已知解析解驗證。"),
             ("fig", "fig2_rays.png"),
             ("caption", "圖 1：眼高 0.50 m、H = 0.02 m 時的光線路徑。左：固定 ΔT = 20 K 改變俯角（0.38° 超過臨界角直接觸地）；右：固定俯角 0.28° 改變地面溫差 ΔT（10 K 時折射彎曲不足而觸地）。"),
@@ -147,11 +147,11 @@ def report_pages(
         ("二、地表空氣折射率與形成條件（任務 II）", [
             ("p", "大太陽把柏油路曬熱之後，貼近路面的空氣溫度明顯高於上方。由理想氣體密度 ρ ∝ P/T 與稀薄氣體折射度 n − 1 ∝ ρ 可知，熱空氣分子比較疏，光走起來稍微快一點，折射率 n 比較小；光線從上方冷空氣斜斜往下進入熱空氣時，就會往折射率比較大的上方彎曲。我們參考 van der Werf（2011）研究公路蜃景所使用的指數溫度剖面，把背景氣溫設在 30 °C、標準氣壓 101,325 Pa 來計算。[1,2,5]"),
             ("eq", "T(z) = T∞ + ΔT exp(−z / H)",
-             r"T(z) = T_{\infty} + \Delta T \exp\!\left(-\frac{z}{H}\right)",
-             r"T(z) = T_{\infty} + \Delta T \exp\left(-\frac{z}{H}\right)"),
+             r"T(z) = T_{\infty} + \Delta T \exp\!\left(-\frac{z}{H}\right).",
+             r"T(z) = T_{\infty} + \Delta T \exp\left(-\frac{z}{H}\right)."),
             ("eq", "n(z) = 1 + AP / T(z)，　dn/dz = APΔT exp(−z / H) / (H T²)",
-             r"n(z) = 1 + \frac{AP}{T(z)}, \qquad \frac{dn}{dz} = \frac{AP\Delta T \exp(-z/H)}{H\,T(z)^{2}}",
-             r"n(z) = 1 + \frac{AP}{T(z)},\quad\quad \frac{dn}{dz} = \frac{AP\Delta T \exp(-z/H)}{H\,T(z)^{2}}"),
+             r"n(z) = 1 + \frac{AP}{T(z)}, \qquad \frac{dn}{dz} = \frac{AP\Delta T \exp(-z/H)}{H\,T(z)^{2}}.",
+             r"n(z) = 1 + \frac{AP}{T(z)},\quad\quad \frac{dn}{dz} = \frac{AP\Delta T \exp(-z/H)}{H\,T(z)^{2}}."),
             ("table", [
                 ("符號", "使用數值", "說明與參考來源"),
                 ("A", "7.872 × 10⁻⁷ K/Pa", "乾空氣可見光折射係數（[1] 式 1，換算為 Pa）"),
@@ -164,9 +164,9 @@ def report_pages(
             ("caption", "圖 2：貼近地面 10 cm 內的溫度（左）與折射度 (n − 1) × 10⁶（右）。可以看出越貼地折射率越低。"),
             ("p", f"代入基準參數後，高度 z = 0、2、10 cm 的氣溫分別是 {profiles[0][1]:.2f}、{profiles[3][1]:.2f}、{profiles[6][1]:.2f} °C，折射率則是 {profiles[0][2]:.9f}、{profiles[3][2]:.9f}、{profiles[6][2]:.9f}。因為兩點之間的 n 只差到小數點後第五位左右，如果直接把兩個接近 1.00025 的數相減容易損失精度，所以程式裡先做代數化簡，再用 expm1 算溫差。"),
             ("eq", "βc = arccos[n(0)/n(hₑ)] = 2 arcsin√[(n(hₑ) − n(0))/(2 n(hₑ))]，　Dc = hₑ / tan βc",
-             r"\beta_{c} = \arccos\!\left[\frac{n(0)}{n(h_{e})}\right] = 2\arcsin\!\sqrt{\frac{n(h_{e}) - n(0)}{2\,n(h_{e})}}, \qquad D_{c} = \frac{h_{e}}{\tan\beta_{c}}",
-             r"\beta_{c} = \arccos\left[\frac{n(0)}{n(h_{e})}\right] = 2\arcsin\sqrt{\frac{n(h_{e}) - n(0)}{2\,n(h_{e})}},\quad\quad D_{c} = \frac{h_{e}}{\tan\beta_{c}}"),
-            ("p", f"下現海市蜃樓的幾何形成條件有兩個：第一，近地必須出現正的折射率梯度（dn/dz > 0，路面比上方空氣熱）；第二，視線的俯角要滿足 0 < β < βc，光線才能在碰到路面之前轉向。上式的 arcsin 形式是用半角恆等式 1 − cos βc = 2 sin²(βc/2) 改寫，用來避免 cos βc 非常接近 1 時的數值誤差。簡單對照論文照片：van der Werf [1] 在眼高約 1 m 的照片裡估計積水邊緣約在 160 m（當時路面略帶起伏）；同樣 1 m 眼高代入本平路基準得到 {edge_10:.1f} m，數量級一致。"),
+             r"\beta_{c} = \arccos\!\left[\frac{n(0)}{n(h_{e})}\right] = 2\arcsin\!\sqrt{\frac{n(h_{e}) - n(0)}{2\,n(h_{e})}}, \qquad D_{c} = \frac{h_{e}}{\tan\beta_{c}}.",
+             r"\beta_{c} = \arccos\left[\frac{n(0)}{n(h_{e})}\right] = 2\arcsin\sqrt{\frac{n(h_{e}) - n(0)}{2\,n(h_{e})}},\quad\quad D_{c} = \frac{h_{e}}{\tan\beta_{c}}."),
+            ("p", f"下現海市蜃樓的幾何形成條件有兩個：第一，近地必須出現正的折射率梯度（dn/dz > 0，路面比上方空氣熱）；第二，視線的俯角要滿足 0 < β < βc，光線才能在碰到路面之前轉向。式 (4) 的 arcsin 形式是用半角恆等式 1 − cos βc = 2 sin²(βc/2) 改寫，用來避免 cos βc 非常接近 1 時的數值誤差。簡單對照論文照片：van der Werf [1] 在眼高約 1 m 的照片裡估計積水邊緣約在 160 m（當時路面略帶起伏）；同樣 1 m 眼高代入本平路基準得到 {edge_10:.1f} m，數量級一致。"),
         ]),
         # Page 4: Task (II) part 2
         ("二、（續）形成條件對照與正倒雙像（任務 II）", [
@@ -186,8 +186,8 @@ def report_pages(
         ("三、100 m、1 km 與 10 km 的成像條件（任務二 III）", [
             ("p", "固定背景 30 °C、P₀ = 101,325 Pa 與 H = 0.02 m，我們用表觀路面交點 D 反推需要的地面溫差 ΔT。除了剛好擦地 zₜ = 0 的極限，也另外算了一組離地 5 mm 轉向的案例。平面模型直接解 n(zₜ) = n(hₑ) cos β；球面模型則設 φ = D/R、r = R + z，加上靜力大氣壓強公式，由球對稱守恆量 n(r) r cos α = 常數兩邊同除以 R，改寫成 Q(z) cos α = q，其中 Q(z) = n(z)(1 + z/R)："),
             ("eq", "P(z) = P₀ exp[−(g / Rₐ) ∫₀ᶻ dz′ / T(z′)]，　tan β = [hₑ + R(1 − cos φ)] / (R sin φ)",
-             r"P(z) = P_{0}\exp\!\left(-\frac{g}{R_{a}}\int_{0}^{z}\frac{dz'}{T(z')}\right), \qquad \tan\beta = \frac{h_{e} + R(1 - \cos\phi)}{R\sin\phi}",
-             r"P(z) = P_{0}\exp\left(-\frac{g}{R_{a}}\int_{0}^{z}\frac{dz^{\prime}}{T(z^{\prime})}\right),\quad\quad \tan\beta = \frac{h_{e} + R(1 - \cos\phi)}{R\sin\phi}"),
+             r"P(z) = P_{0}\exp\!\left(-\frac{g}{R_{a}}\int_{0}^{z}\frac{dz'}{T(z')}\right), \qquad \tan\beta = \frac{h_{e} + R(1 - \cos\phi)}{R\sin\phi}.",
+             r"P(z) = P_{0}\exp\left(-\frac{g}{R_{a}}\int_{0}^{z}\frac{dz^{\prime}}{T(z^{\prime})}\right),\quad\quad \tan\beta = \frac{h_{e} + R(1 - \cos\phi)}{R\sin\phi}."),
             ("table", table_distance(distances), (0.10, 0.15, 0.09, 0.14, 0.15, 0.16, 0.21)),
             ("caption", "表 3：平面與球面模型反推 100 m、1 km、10 km 的結果（共 14 組，10 km 球面改用眼高 20 m 的原因見下頁）。最右欄為光路最低點距離，表觀距離 D 在第二欄。"),
             ("h", "為什麼遠距離不能只用平面等壓模型？"),
@@ -221,8 +221,8 @@ def report_pages(
             ("p", f"把高度 0 到 0.50 m 均分成 N = 10–1280 層，用眼高 0.50 m、俯角 0.28°、ΔT = 20 K 測試兩種分層方法。因為靠近轉向點時 n² − q² ∝ (z − zₜ) = u²，我們做變數代換 z = zₜ + u² 後分母開根號的 u 剛好和 dz = 2u du 約掉，消除奇異點，再用 8192 格 Simpson 積分算出精確參考解：zₜ = {linear[7]*1000:.6f} mm、xₜ = {linear[8]:.6f} m（和 4096 格的結果相差不到 10⁻⁸ m）。"),
             ("p", "舊的中點常值法把每一層當成均勻空氣，轉向只能卡在層與層的邊界；只要層切得比熱層厚，光線甚至會漏判轉向直接撞地。改成層內線性 n² 法後，每一層端點的 n² 用直線連接，轉向可以發生在層中間，而且這層的水平距離剛好有精確的積分公式（其中 ntop、nbot 分別為該層上下端點的折射率）："),
             ("eq", "Δx = 2 q Δz / [√(ntop² − q²) + √(nbot² − q²)]",
-             r"\Delta x = \frac{2q\,\Delta z}{\sqrt{n_{\mathrm{top}}^{2} - q^{2}} + \sqrt{n_{\mathrm{bot}}^{2} - q^{2}}}",
-             r"\Delta x = \frac{2q\,\Delta z}{\sqrt{n_{\mathrm{top}}^{2} - q^{2}} + \sqrt{n_{\mathrm{bot}}^{2} - q^{2}}}"),
+             r"\Delta x = \frac{2q\,\Delta z}{\sqrt{n_{\mathrm{top}}^{2} - q^{2}} + \sqrt{n_{\mathrm{bot}}^{2} - q^{2}}}.",
+             r"\Delta x = \frac{2q\,\Delta z}{\sqrt{n_{\mathrm{top}}^{2} - q^{2}} + \sqrt{n_{\mathrm{bot}}^{2} - q^{2}}}."),
             ("fig", "fig7_error.png"),
             ("caption", "圖 5：0.28° 射線的轉向高度與距離誤差（log-log）。中點常值法在 10、20 層漏判轉向，因此圖上缺了這兩點。"),
             ("table", [
@@ -278,8 +278,8 @@ def report_pages(
         ("補充討論（二）：參數敏感度與熱層尺度 H", [
             ("p", "我們想知道眼高 hₑ、地面溫差 ΔT、熱層尺度 H、背景氣溫 T∞ 與氣壓 P₀ 當中，到底是誰最左右積水近緣的距離。因為基準設定 hₑ ≫ H（0.50 m 是 0.02 m 的 25 倍），眼高處氣溫已接近 T∞，兩端折射率差 Δn ≈ (AP / T∞²) ΔT 與 ΔT 近似成正比；俯角很小時 Dc ≈ hₑ / √(2Δn/n)，用大一微積分對數全微分估算一下："),
             ("eq", "δDc / Dc ≈ δhₑ / hₑ − (1/2) δ(ΔT) / ΔT",
-             r"\frac{\delta D_{c}}{D_{c}} \approx \frac{\delta h_{e}}{h_{e}} - \frac{1}{2}\frac{\delta(\Delta T)}{\Delta T}",
-             r"\frac{\delta D_{c}}{D_{c}} \approx \frac{\delta h_{e}}{h_{e}} - \frac{1}{2}\frac{\delta(\Delta T)}{\Delta T}"),
+             r"\frac{\delta D_{c}}{D_{c}} \approx \frac{\delta h_{e}}{h_{e}} - \frac{1}{2}\frac{\delta(\Delta T)}{\Delta T}.",
+             r"\frac{\delta D_{c}}{D_{c}} \approx \frac{\delta h_{e}}{h_{e}} - \frac{1}{2}\frac{\delta(\Delta T)}{\Delta T}."),
             ("p", "意思是近緣大致和眼高成正比，對地面溫差則是 −1/2 次方關係；如果溫差多 10%，近緣會往近處移約 5%。下面我們一次只微調一個參數，並順便加入實際量角時的讀值誤差（俯角 ±0.01°，依 δDc ≈ −Dc² δβ / hₑ 會被放大成距離誤差）："),
             ("table", [
                 ("參數", "基準值", "微調範圍", "近緣下界 (m)", "近緣上界 (m)", "變化寬度 (m)"),
@@ -357,20 +357,20 @@ def _register_report_fonts():
     return "HeadingBold", "HeadingBold", mono_font, False
 
 
-def _render_eq_image(mathtext_expr, *, font_size=10.2, dpi=300, max_width=505):
-    """Render a display equation with matplotlib STIX serif mathtext as a crisp PNG flowable."""
+def _render_eq_image(mathtext_expr, *, font_size=11.0, dpi=300, max_width=433):
+    """Render a display equation in Computer Modern black ink matching standard LaTeX."""
     try:
         import matplotlib
         matplotlib.use("Agg")
         from matplotlib import font_manager, mathtext
-        matplotlib.rcParams["mathtext.fontset"] = "stix"
+        matplotlib.rcParams["mathtext.fontset"] = "cm"
     except ImportError:
         return None
     buf = BytesIO()
     mathtext.math_to_image(
         f"${mathtext_expr}$", buf,
         prop=font_manager.FontProperties(size=font_size),
-        dpi=dpi, format="png", color=NAVY,
+        dpi=dpi, format="png", color="#111111",
     )
     buf.seek(0)
     pw, ph = ImageReader(buf).getSize()
@@ -381,7 +381,7 @@ def _render_eq_image(mathtext_expr, *, font_size=10.2, dpi=300, max_width=505):
         w *= scale
         h *= scale
     buf.seek(0)
-    return Image(buf, width=w, height=h, hAlign="LEFT")
+    return Image(buf, width=w, height=h, hAlign="CENTER")
 
 
 def report_pdf(path, pages, figures):
@@ -444,6 +444,11 @@ def report_pdf(path, pages, figures):
             )
         return value
 
+    eq_num = 0
+    eq_num_style = ParagraphStyle(
+        "EqNum", fontName=body_font, fontSize=9.8, leading=12, alignment=TA_RIGHT, textColor=ink,
+    )
+
     for page_idx, (title, blocks) in enumerate(pages):
         if page_idx:
             body.append(PageBreak())
@@ -503,13 +508,31 @@ def report_pdf(path, pages, figures):
                 body.extend((card_tbl, Spacer(1, 6)))
                 continue
             if kind == "eq":
+                eq_num += 1
+                eq_max_w = width - 72
                 eq_img = _render_eq_image(
                     block[3] if len(block) >= 4 else block[1],
-                    font_size=9.4 if page_idx == 6 else (9.8 if page_idx in (2, 9) else 10.2),
-                    max_width=width,
+                    font_size=10.2 if page_idx == 6 else (10.6 if page_idx in (2, 9) else 11.0),
+                    max_width=eq_max_w,
                 )
+                pre_gap = 2 if page_idx == 6 else 3
+                post_gap = 3 if page_idx == 6 else 5
                 if eq_img is not None:
-                    body.extend((Spacer(1, 2), eq_img, Spacer(1, 5)))
+                    eq_tbl = Table(
+                        [["", eq_img, Paragraph(f"({eq_num})", eq_num_style)]],
+                        colWidths=[36, eq_max_w, 36],
+                        hAlign="LEFT",
+                    )
+                    eq_tbl.setStyle(TableStyle([
+                        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                        ("ALIGN", (1, 0), (1, 0), "CENTER"),
+                        ("ALIGN", (2, 0), (2, 0), "RIGHT"),
+                        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                        ("TOPPADDING", (0, 0), (-1, -1), 0),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                    ]))
+                    body.extend((Spacer(1, pre_gap), eq_tbl, Spacer(1, post_gap)))
                 else:
                     body.append(Paragraph(markup(block[1], base_size=10.3), styles["eq"]))
                 continue
@@ -518,9 +541,9 @@ def report_pdf(path, pages, figures):
                 location = str(figures / value)
                 pixelw, pixelh = ImageReader(location).getSize()
                 if page_idx == 6:
-                    img_w = 315
+                    img_w = 310
                 elif page_idx in (2, 9):
-                    img_w = 435
+                    img_w = 430
                 else:
                     img_w = 468
                 image = Image(location, width=img_w, height=img_w * pixelh / pixelw)
@@ -588,54 +611,89 @@ def tex_report(report_dir, figures, pages):
     sub_chars = {"₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "ₐ": "a", "ₑ": "e", "ₛ": "s", "ₜ": "t", "ₕ": "h", "ᶜ": "c"}
     swaps = {
         "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_",
-        "∞": r"\ensuremath{\infty}", "√": r"\ensuremath{\surd}",
-        "∫": r"\ensuremath{\int}", "′": r"\ensuremath{\prime}", "″": r"\ensuremath{\prime\prime}",
-        "α": r"\ensuremath{\alpha}", "β": r"\ensuremath{\beta}", "θ": r"\ensuremath{\theta}",
-        "δ": r"\ensuremath{\delta}", "Δ": r"\ensuremath{\Delta}", "φ": r"\ensuremath{\phi}",
-        "π": r"\ensuremath{\pi}", "ρ": r"\ensuremath{\rho}", "∝": r"\ensuremath{\propto}",
-        "−": r"\ensuremath{-}", "≤": r"\ensuremath{\leq}",
-        "≥": r"\ensuremath{\geq}", "≈": r"\ensuremath{\approx}", "±": r"\ensuremath{\pm}",
-        "×": r"\ensuremath{\times}", "→": r"\ensuremath{\rightarrow}",
-        "°": r"\ensuremath{{}^{\circ}}", "≫": r"\ensuremath{\gg}",
+        "∞": r"$\infty$", "√": r"$\surd$",
+        "∫": r"$\int$", "′": r"$'$", "″": r"$''$",
+        "α": r"$\alpha$", "β": r"$\beta$", "θ": r"$\theta$",
+        "δ": r"$\delta$", "Δ": r"$\Delta$", "φ": r"$\phi$",
+        "π": r"$\pi$", "ρ": r"$\rho$", "∝": r"$\propto$",
+        "−": r"$-$", "≤": r"$\leq$",
+        "≥": r"$\geq$", "≈": r"$\approx$", "±": r"$\pm$",
+        "×": r"$\times$", "→": r"$\rightarrow$",
+        "°": r"$^{\circ}$", "≫": r"$\gg$",
     }
+    math_tokens = (
+        ("hₑ,min", r"$h_{e,\min}$"),
+        ("ntop²", r"$n_{\mathrm{top}}^{2}$"),
+        ("nbot²", r"$n_{\mathrm{bot}}^{2}$"),
+        ("ntop", r"$n_{\mathrm{top}}$"),
+        ("nbot", r"$n_{\mathrm{bot}}$"),
+        ("Dc²", r"$D_{c}^{2}$"),
+        ("T∞²", r"$T_{\infty}^{2}$"),
+        ("n₀²", r"$n_{0}^{2}$"),
+        ("δDc", r"$\delta D_{c}$"),
+        ("βc", r"$\beta_{c}$"),
+        ("Dc", r"$D_{c}$"),
+        ("T∞", r"$T_{\infty}$"),
+        ("hₑ", r"$h_{e}$"),
+        ("xₛ", r"$x_{s}$"),
+        ("xₜ", r"$x_{t}$"),
+        ("zₜ", r"$z_{t}$"),
+        ("P₀", r"$P_{0}$"),
+        ("Rₐ", r"$R_{a}$"),
+        ("δβ", r"$\delta\beta$"),
+        ("ΔT", r"$\Delta T$"),
+        ("Δn", r"$\Delta n$"),
+        ("Δx", r"$\Delta x$"),
+        ("Δz", r"$\Delta z$"),
+        ("sin²", r"$\sin^{2}$"),
+        ("n²", r"$n^{2}$"),
+        ("q²", r"$q^{2}$"),
+        ("u²", r"$u^{2}$"),
+        ("z″", r"$z''$"),
+        ("2⁴", r"$2^{4}$"),
+    )
+
+    def emit_tok(out, tok):
+        if out and out[-1].endswith("$") and tok.startswith("$"):
+            out[-1] = out[-1][:-1] + tok[1:]
+        else:
+            out.append(tok)
 
     def tex_plain(segment):
         out = []
         i = 0
         n = len(segment)
         while i < n:
-            if segment.startswith("hₑ,min", i):
-                out.append(r"\ensuremath{h_{e,\min}}")
-                i += 6
-            elif segment.startswith("ntop", i):
-                out.append(r"\ensuremath{n_{\mathrm{top}}}")
-                i += 4
-            elif segment.startswith("nbot", i):
-                out.append(r"\ensuremath{n_{\mathrm{bot}}}")
-                i += 4
-            elif segment.startswith("βc", i):
-                out.append(r"\ensuremath{\beta_{c}}")
+            matched = False
+            for src, dst in math_tokens:
+                if segment.startswith(src, i):
+                    emit_tok(out, dst)
+                    i += len(src)
+                    matched = True
+                    break
+            if matched:
+                continue
+            if segment.startswith("10", i) and i + 2 < n and segment[i + 2] in sup_chars:
                 i += 2
-            elif segment.startswith("Dc", i):
-                out.append(r"\ensuremath{D_{c}}")
-                i += 2
-            elif segment.startswith("T∞", i):
-                out.append(r"\ensuremath{T_{\infty}}")
-                i += 2
+                run = []
+                while i < n and segment[i] in sup_chars:
+                    run.append(sup_chars[segment[i]])
+                    i += 1
+                emit_tok(out, r"$10^{" + "".join(run) + r"}$")
             elif segment[i] in sup_chars:
                 run = []
                 while i < n and segment[i] in sup_chars:
                     run.append(sup_chars[segment[i]])
                     i += 1
-                out.append(r"\ensuremath{^{" + "".join(run) + "}}")
+                emit_tok(out, r"$^{" + "".join(run) + r"}$")
             elif segment[i] in sub_chars:
                 run = []
                 while i < n and segment[i] in sub_chars:
                     run.append(sub_chars[segment[i]])
                     i += 1
-                out.append(r"\ensuremath{_{" + "".join(run) + "}}")
+                emit_tok(out, r"$_{" + "".join(run) + r"}$")
             else:
-                out.append(swaps.get(segment[i], segment[i]))
+                emit_tok(out, swaps.get(segment[i], segment[i]))
                 i += 1
         return "".join(out)
 
@@ -685,8 +743,8 @@ def tex_report(report_dir, figures, pages):
 \setlength{\emergencystretch}{2em}
 \setlength{\headheight}{14pt}
 \setlength{\tabcolsep}{4pt}
-\setlength{\abovedisplayskip}{4pt}
-\setlength{\belowdisplayskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
 \pagestyle{fancy}
 \fancyhf{}
 \rfoot{\thepage}
@@ -770,7 +828,7 @@ def tex_report(report_dir, figures, pages):
                 content.append(r"{\small\href{" + url + "}{" + tex(label) + r"}}\par")
             elif kind == "eq":
                 latex_math = block[2] if len(block) >= 3 else tex(block[1])
-                content.append(r"{\color{navy}\[" + latex_math + r"\]}")
+                content.append("\\begin{equation}\n" + latex_math + "\n\\end{equation}")
             elif kind == "h":
                 content.append(r"\reportheading{" + tex(block[1]) + "}")
             elif kind == "subtitle":
