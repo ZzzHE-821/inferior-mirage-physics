@@ -639,7 +639,7 @@ def report_pdf(path, pages, figures):
                     ("TOPPADDING", (0, 0), (-1, -1), 0),
                     ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
                 ]))
-                body.extend((rule_tbl, Spacer(1, 10)))
+                body.extend((Spacer(1, 3), rule_tbl, Spacer(1, 10)))
                 continue
             if kind == "code":
                 lines_html = "<br/>".join(escape(line).replace(" ", "&nbsp;") for line in block[1])
@@ -933,7 +933,7 @@ def tex_report(report_dir, figures, pages):
 
     content = [r"""% !TEX program = xelatex
 \documentclass[10pt,a4paper,fontset=none]{ctexart}
-\usepackage[margin=1.55cm,top=1.75cm,bottom=1.50cm,headheight=13pt,headsep=11pt,footskip=16pt]{geometry}
+\usepackage[margin=1.55cm,top=1.78cm,bottom=1.50cm,headheight=13pt,headsep=12pt,footskip=16pt]{geometry}
 \usepackage{booktabs,tabularx,array,graphicx,amsmath,amssymb,xcolor,hyperref,fancyhdr,tcolorbox}
 \IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK TC}}{%
   \IfFontExistsTF{Noto Serif CJK SC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK SC}}{%
@@ -1025,7 +1025,7 @@ def tex_report(report_dir, figures, pages):
                     macro = r"\tocmain" if lvl == 0 else r"\tocsub"
                     content.append(macro + "{" + tex(lbl) + "}{" + tex(pg) + "}")
             elif kind == "rule":
-                content.append(r"\vspace{-4pt}\noindent{\color{rulegray}\hrule height 0.6pt}\vspace{10pt}")
+                content.append(r"\vspace{4pt}{\color{rulegray}\hrule height 0.6pt}\vspace{10pt}")
             elif kind == "code":
                 body_lines = r" \\".join(tex_code_line(line) for line in block[1])
                 content.append(
