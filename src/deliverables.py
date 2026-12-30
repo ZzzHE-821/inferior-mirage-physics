@@ -161,25 +161,13 @@ def report_pages(
                 "date": "中華民國 115 年 12 月（2026 年 12 月）",
             }),
         ]),
-        # PDF p.2 (i): Abstract + Keywords + Task map + Coordinates
-        ("front", "摘　要", [
+        # PDF p.2 (i): Abstract + Keywords (clean MLB-style layout)
+        ("abstract", "摘　要", [
             ("center_title", "摘　要"),
-            ("p", "夏天走在曬得很燙的柏油路上，常會看到遠處路面好像積了一層水。這個專題用 Python 寫梯度折射率光線追蹤程式，重現下現海市蜃樓並系統分析分層數值誤差與觀測條件的影響。我們先依作業順序完成光線微分方程與俯角／梯度模擬、乾空氣折射率剖面與形成條件、100 m／1 km／10 km 遠距反推，以及分層計算誤差分析與改善證明，再於後方附上眼高可見分區與參數敏感度兩頁補充討論。"),
-            ("p", f"在背景氣溫 30 °C、貼地空氣高 20 K、熱層厚度 2 cm、眼高 0.50 m 的基準設定下，臨界俯角約 {degrees(beta):.3f}°，最靠近眼睛的表觀積水邊緣約在 {edge:.1f} m；距離 280 m、高 0.65 m 的物點會同時出現正像與下方倒像。10 km 遠處受限於地球曲率，0.50 m 眼高看不到第一交點，且靜力氣壓差已是平面熱層所需值的 {hydro_comp[-1]['hydro_over_req']:.1f} 倍；把中點常值分層改成層內線性 n² 後，10 層的漏判從 {mid_10[2]}/14 降到 0/14，1280 層 P95 轉向距離誤差也從 {mid_1280[6]:.2f} m 縮到 {lin_1280[6]*1000:.2f} mm（縮小 {p95_ratio} 倍）。"),
-            ("p", "關鍵字：下現海市蜃樓、梯度折射率、司乃耳定律、四階 Runge–Kutta 法、靜力大氣模型、幾何地平線、層內線性 n² 分層法"),
-            ("h", "作業題目與頁碼對應"),
-            ("table", [
-                ("項目", "報告頁碼", "對應內容"),
-                ("符號與物理常數總表", "第 iii 頁（表 1）", "全篇物理符號、基準常數與 SI 單位定義"),
-                ("任務 (I)：光線模型與角度／梯度", "第 1 頁（式 1, 圖 1）", "推導折射不變量與微分方程，比較俯角與溫差對光路的影響"),
-                ("任務 (II)：折射率剖面與成像條件", "第 2–3 頁（表 2–3, 圖 2–3）", "乾空氣 n(z) 剖面、臨界俯角、條件對照與 280 m 正倒雙像"),
-                ("任務二 (III)：100 m、1 km、10 km", "第 4–5 頁（表 4–6, 圖 4）", "平面／球面反推、靜力氣壓比較與地平線上限"),
-                ("任務三 (IV)：誤差分析與改善證明", "第 6–7 頁（圖 5–6, 表 7–9）", "中點常值 vs. 層內線性 n²、256 組漏判統計與 RK4 解析驗證"),
-                ("補充討論（一）（二）", "第 8–9 頁（圖 7–8, 表 10–12）", "不同眼高的可見性分區、參數敏感度與熱層尺度 H 掃描"),
-                ("結論、限制與附錄 A", "第 10–11 頁", "總結、模型限制、參考文獻、GitHub 倉庫 QR Code 與重現指令"),
-            ], (0.33, 0.27, 0.40)),
-            ("h", "座標與三個容易搞混的距離"),
-            ("p", "我們把眼睛放在 (0, hₑ)，x 軸水平朝遠方，z 軸垂直向上，路面設在 z = 0。仰角 α 從水平線算起，往上為正；俯角 β = −α。為了避免計算時混淆，報告分開記錄三個量：物距 xₛ（物體實際距離）、轉向距離 xₜ（彎曲光線最低點位置），以及表觀距離 D（視線直線延長第一次撞到路面的距離）。球面模型中，水平距離改以地表弧長 Rφ 表示。"),
+            ("p", "炎熱夏季的柏油路常在遠方出現宛如積水的倒影，這類現象屬於貼地熱空氣所造成的下現海市蜃樓。本專題使用 Python 建立二維梯度折射率光線追蹤程式，從司乃耳定律導出水平分層的折射不變量與連續光線微分方程，結合乾空氣指數溫度剖面與四階 Runge–Kutta（RK4）數值積分，依序完成光路與俯角／梯度分析（任務 I）、折射率剖面與形成條件（任務 II）、100 m／1 km／10 km 遠距反推（任務二 III），以及數值分層誤差與改善證明（任務三 IV），並於後方補充眼高可見分區與參數敏感度討論。"),
+            ("p", f"在背景氣溫 30 °C、貼地空氣溫差 ΔT = 20 K、熱層特徵厚度 H = 2 cm、眼高 hₑ = 0.50 m 的基準設定下，臨界俯角約 βc = {degrees(beta):.3f}°，最靠近眼睛的表觀積水邊緣約在 Dc = {edge:.1f} m；距離 280 m、高 0.65 m 的目標點會同時形成上方直達正像與下方彎曲倒像，轉向點離地僅 {inverse[5]*1000:.2f} mm。延伸至遠距情境時，10 km 處受地球曲率與幾何地平線限制，0.50 m 眼高無法直接看見第一交點（相切眼高需約 {min_eye_10km:.2f} m），且球面模型中的靜力氣壓差已是平面熱層所需折射率差的 {hydro_comp[-1]['hydro_over_req']:.1f} 倍，說明遠距計算不可直接忽略大氣壓力隨高度的變化。"),
+            ("p", f"在數值誤差驗證方面，將傳統中點常值分層改寫為層內線性 n² 分層後，10 層的轉向漏判從 {mid_10[2]}/14 降至 0/14，1280 層之 P95 轉向距離誤差則從 {mid_1280[6]:.2f} m 縮小至 {lin_1280[6]*1000:.2f} mm（改善 {p95_ratio} 倍），並以拋物線折射率剖面的解析解驗證 RK4 具四階收斂特性。補充討論亦顯示，將眼高由 1.50 m 降至 0.50 m 可使掃描範圍內的雙像格點增加 {double_gain_pct}%；參數敏感度分析則指出 ΔT 與 hₑ 主導表觀近緣距離 Dc，而熱層尺度 H 主要改變轉向高度與成像距離分佈。"),
+            ("keywords", "下現海市蜃樓、梯度折射率、司乃耳定律、四階 Runge–Kutta 法、靜力大氣模型、幾何地平線、層內線性 n² 分層法"),
         ]),
         # PDF p.3 (ii): Table of Contents
         ("front", "目　錄", [
@@ -192,6 +180,8 @@ def report_pages(
             ("p", "全篇物理推導、數值模擬與圖表座標軸皆採用國際單位制（SI）；僅於小尺度高度與視角讀值時輔以 mm、cm、km 或度（°）標示。核心物理量、座標變數與採用常數彙整如表 1。"),
             ("caption", "表 1：本專題採用之物理符號、數值常數與 SI 單位定義。"),
             ("table", nomenclature_rows, (0.10, 0.22, 0.21, 0.13, 0.34)),
+            ("h", "座標系與三個容易搞混的距離"),
+            ("p", "我們把眼睛放在 (0, hₑ)，x 軸水平朝遠方，z 軸垂直向上，路面設在 z = 0；仰角 α 向上為正，俯角 β = −α。為避免計算時混淆，全篇分開記錄三個距離：物距 xₛ（物體實際距離）、轉向距離 xₜ（彎曲光線最低點位置），以及表觀距離 D（視線直線延長第一次撞到路面的距離）。球面模型中，水平距離改以地表弧長 Rφ 表示。"),
         ]),
         # Body p.1 (PDF p.5): Task (I)
         ("body", "1　梯度折射率與光線行進模型（任務 I）", [
@@ -505,6 +495,8 @@ def report_pdf(path, pages, figures):
         "title": ParagraphStyle("Title", fontName=heading_font, fontSize=18.5, leading=25, spaceAfter=6, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
         "center_title": ParagraphStyle("CenterTitle", fontName=heading_font, fontSize=16.0, leading=22, spaceAfter=14, alignment=TA_CENTER, wordWrap="CJK", textColor=ink),
         "p": ParagraphStyle("Body", fontName=body_font, fontSize=9.7, leading=14.8, spaceAfter=4.5, wordWrap="CJK", textColor=ink),
+        "abs_p": ParagraphStyle("AbstractBody", fontName=body_font, fontSize=10.1, leading=17.0, firstLineIndent=20, spaceAfter=8, wordWrap="CJK", textColor=ink),
+        "keywords": ParagraphStyle("Keywords", fontName=body_font, fontSize=9.8, leading=16.0, spaceBefore=6, wordWrap="CJK", textColor=ink),
         "h": ParagraphStyle("Heading", fontName=heading_font, fontSize=11.3, leading=16.0, spaceBefore=6, spaceAfter=3, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
         "eq": ParagraphStyle("Equation", fontName=body_font, fontSize=10.3, leading=15.5, spaceBefore=2, spaceAfter=5, leftIndent=0, wordWrap="CJK", textColor=ink),
         "caption": ParagraphStyle("Caption", fontName=body_font, fontSize=8.4, leading=12.0, spaceBefore=2, spaceAfter=4.5, wordWrap="CJK", textColor=colors.HexColor(MUTED)),
@@ -772,6 +764,12 @@ def report_pdf(path, pages, figures):
                 label, link = block[1]
                 body.append(Paragraph(f'<link href="{link}">{escape(label)}</link>', styles[kind]))
                 continue
+            if kind == "keywords":
+                body.append(Paragraph(f'<font name="{heading_font}">關鍵字：</font>{markup(block[1], base_size=9.8)}', styles["keywords"]))
+                continue
+            if tag == "abstract" and kind == "p":
+                body.append(Paragraph(markup(block[1], base_size=10.1), styles["abs_p"]))
+                continue
             body.append(Paragraph(markup(block[1], base_size=styles[kind].fontSize), styles[kind]))
 
     def draw_chrome(canvas, doc):
@@ -983,10 +981,10 @@ def tex_report(report_dir, figures, pages):
             content.append(r"\end{tabular}\par}\vspace*{1.6cm}")
             continue
 
-        if tag in ("front", "nomenclature") and not started_roman:
+        if tag in ("abstract", "front", "nomenclature") and not started_roman:
             content.append(r"\clearpage\pagenumbering{roman}")
             started_roman = True
-        elif tag not in ("cover", "front", "nomenclature") and not started_arabic:
+        elif tag not in ("cover", "abstract", "front", "nomenclature") and not started_arabic:
             content.append(r"\clearpage\pagenumbering{arabic}")
             started_arabic = True
         else:
@@ -997,6 +995,8 @@ def tex_report(report_dir, figures, pages):
             content.append(r"{\setlength{\parskip}{2pt}\renewcommand{\arraystretch}{0.92}\setlength{\tabcolsep}{3pt}")
         elif tag == "compact_sens":
             content.append(r"{\setlength{\parskip}{2.2pt}\renewcommand{\arraystretch}{0.94}\setlength{\tabcolsep}{3.5pt}")
+        elif tag == "abstract":
+            content.append(r"{\setlength{\parindent}{2em}\setlength{\parskip}{6pt}\linespread{1.22}\selectfont")
         elif tag == "nomenclature":
             content.append(r"{\renewcommand{\arraystretch}{1.04}")
 
@@ -1093,10 +1093,12 @@ def tex_report(report_dir, figures, pages):
                 content.append(r"\reportheading{" + tex(block[1]) + "}")
             elif kind == "caption":
                 content.append(r"{\footnotesize\color{muted}" + tex(block[1]) + r"}\par\smallskip")
+            elif kind == "keywords":
+                content.append(r"\vspace{6pt}\noindent{\sffamily\bfseries 關鍵字：}" + tex(block[1]) + r"\par")
             else:
                 content.append(tex(block[1]) + r"\par")
 
-        if compact_page or tag == "nomenclature":
+        if compact_page or tag in ("abstract", "nomenclature"):
             content.append("}")
 
     content.append(r"\end{document}")
