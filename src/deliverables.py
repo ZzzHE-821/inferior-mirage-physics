@@ -114,13 +114,13 @@ def report_pages(
         (1, "1.2　入射俯角與折射率梯度的影響", "1"),
         (0, "2　地表空氣折射率與形成條件（任務 II）", "2"),
         (1, "2.1　指數溫度剖面、乾空氣折射率與臨界俯角", "2"),
-        (1, "2.2　形成條件對照與 280 m 正倒雙像分析", "3"),
+        (1, "2.2　形成條件對照與正倒雙像", "3"),
         (0, "3　遠距成像條件：100 m、1 km 與 10 km（任務二 III）", "4"),
         (1, "3.1　平面與球面靜力氣壓反推及氣壓量級比較", "4"),
         (1, "3.2　地球曲率與幾何地平線上限", "5"),
         (0, "4　分層計算誤差與改善證明（任務三 IV）", "6"),
         (1, "4.1　中點常值法 vs. 層內線性 n² 分層與多角度統計", "6"),
-        (1, "4.2　RK4 積分器解析驗證與交叉檢查", "7"),
+        (1, "4.2　RK4 積分器解析驗證", "7"),
         (0, "5　補充討論：眼高分區與參數敏感度", "8"),
         (1, "5.1　不同眼高（0.50 m vs. 1.50 m）的可見性分區", "8"),
         (1, "5.2　參數敏感度分析與熱層尺度 H 掃描", "9"),
@@ -185,6 +185,7 @@ def report_pages(
         ]),
         # Body p.1 (PDF p.5): Task (I)
         ("body", "1　梯度折射率與光線行進模型（任務 I）", [
+            ("h", "1.1　座標系、折射不變量與連續光線微分方程"),
             ("p", "因為模型假設折射率只跟高度 z 有關，可以把路面上的空氣想像成很多片疊在一起的水平薄層。光線穿過每一片薄層的邊界時都會遵守司乃耳定律 n sin θ = 常數，其中 θ 是光線和垂直法線的夾角。改成從水平線算起的仰角 α（θ = 90° − α）後，就得到沿著整條光路都保持不變的量 q = n(z) cos α。"),
             ("p", "把 n(z) cos α = 常數對水平距離 x 微分，可以得到 (dn/dz)(dz/dx) cos α − n sin α (dα/dx) = 0；再把幾何斜率關係 dz/dx = tan α = sin α / cos α 代進去消掉 sin α 與 cos α，就整理出下面這組連續光線的微分方程："),
             ("eq", "dz/dx = tan α，　dα/dx = (1/n) (dn/dz)",
@@ -193,12 +194,13 @@ def report_pages(
             ("p", "光線在最接近地面的轉向點剛好呈水平（α = 0），因此轉向高度 zₜ 滿足 q = n(zₜ)。在這個專題裡，我們使用四階 Runge–Kutta（RK4）法從眼睛的位置往遠方一步一步推進，算出整條光線的軌跡 (x, z) 與斜率 tan α；RK4 的數值收斂階數會在第 7 頁用已知解析解驗證。"),
             ("fig", "fig2_rays.png"),
             ("caption", "圖 1：眼高 0.50 m、H = 0.02 m 時的光線路徑。左：固定 ΔT = 20 K 改變俯角（0.38° 超過臨界角直接觸地）；右：固定俯角 0.28° 改變地面溫差 ΔT（10 K 時折射彎曲不足而觸地）。"),
-            ("h", "入射俯角與折射率梯度的影響"),
+            ("h", "1.2　入射俯角與折射率梯度的影響"),
             ("p", "1. 改變俯角（左圖）：貼地空氣越靠近路面溫度越高，dn/dz > 0，所以 dα/dx > 0，光線會不斷往上方彎回去。俯角比較小時，光線斜斜進入熱層的時間較長、在離地較高的地方就能轉向；俯角接近臨界角時，光線會貼近地面才勉強折返；一旦超過臨界角，轉向之前就會直接打到柏油路。"),
             ("p", f"2. 改變折射率梯度（右圖）：地面與背景的溫差 ΔT 越大，垂直折射率梯度 dn/dz 也越大，光線曲率 dα/dx 就越強。在同一個 0.28° 的俯角下，ΔT = 10 K 會直接撞地，ΔT = 20 K 會在離地約 {linear[7]*1000:.2f} mm 處轉向，ΔT = 30 K 則在更靠前、更高的位置就提早彎起來。另一項決定梯度的熱層厚度 H，會在第 9 頁補充討論（二）中另做掃描比較。"),
         ]),
         # Body p.2 (PDF p.6): Task (II) part 1
         ("body_med", "2　地表空氣折射率與形成條件（任務 II）", [
+            ("h", "2.1　指數溫度剖面、乾空氣折射率與臨界俯角"),
             ("p", "大太陽把柏油路曬熱之後，貼近路面的空氣溫度明顯高於上方。由理想氣體密度 ρ ∝ P/T 與稀薄氣體折射度 n − 1 ∝ ρ 可知，熱空氣分子比較疏，光走起來稍微快一點，折射率 n 比較小；光線從上方冷空氣斜斜往下進入熱空氣時，就會往折射率比較大的上方彎曲。我們參考 van der Werf（2011）研究公路蜃景所使用的指數溫度剖面，把背景氣溫設在 30 °C、標準氣壓 101,325 Pa 來計算。[1,2,5]"),
             ("eq", "T(z) = T∞ + ΔT exp(−z / H)",
              r"T(z) = T_{\infty} + \Delta T \exp\!\left(-\frac{z}{H}\right).",
@@ -238,6 +240,7 @@ def report_pages(
         ]),
         # Body p.4 (PDF p.8): Task II (III) part 1
         ("body", "3　遠距成像條件：100 m、1 km 與 10 km（任務二 III）", [
+            ("h", "3.1　平面與球面靜力氣壓反推及氣壓量級比較"),
             ("p", "固定背景 30 °C、P₀ = 101,325 Pa 與 H = 0.02 m，我們用表觀路面交點 D 反推需要的地面溫差 ΔT。除了剛好擦地 zₜ = 0 的極限，也另外算了一組離地 5 mm 轉向的案例。平面模型直接解 n(zₜ) = n(hₑ) cos β；球面模型則設 φ = D/R、r = R + z，加上靜力大氣壓強公式，由球對稱守恆量 n(r) r cos α = 常數兩邊同除以 R，改寫成 Q(z) cos α = q，其中 Q(z) = n(z)(1 + z/R)："),
             ("eq", "P(z) = P₀ exp[−(g / Rₐ) ∫₀ᶻ dz′ / T(z′)]，　tan β = [hₑ + R(1 − cos φ)] / (R sin φ)",
              r"P(z) = P_{0}\exp\!\left(-\frac{g}{R_{a}}\int_{0}^{z}\frac{dz'}{T(z')}\right), \qquad \tan\beta = \frac{h_{e} + R(1 - \cos\phi)}{R\sin\phi}.",
@@ -272,6 +275,7 @@ def report_pages(
         ]),
         # Body p.6 (PDF p.10): Task III (IV) part 1
         ("compact_2fig", "4　分層計算誤差與改善證明（任務三 IV）", [
+            ("h", "4.1　中點常值法 vs. 層內線性 n² 分層與多角度統計"),
             ("p", f"把高度 0 到 0.50 m 均分成 N = 10–1280 層，用眼高 0.50 m、俯角 0.28°、ΔT = 20 K 測試兩種分層方法。因為靠近轉向點時 n² − q² ∝ (z − zₜ) = u²，我們做變數代換 z = zₜ + u² 後分母開根號的 u 剛好和 dz = 2u du 約掉，消除奇異點，再用 8192 格 Simpson 積分算出精確參考解：zₜ = {linear[7]*1000:.6f} mm、xₜ = {linear[8]:.6f} m（和 4096 格的結果相差不到 10⁻⁸ m）。"),
             ("p", "舊的中點常值法把每一層當成均勻空氣，轉向只能卡在層與層的邊界；只要層切得比熱層厚，光線甚至會漏判轉向直接撞地。改成層內線性 n² 法後，每一層端點的 n² 用直線連接，轉向可以發生在層中間，而且這層的水平距離剛好有精確的積分公式（其中 ntop、nbot 分別為該層上下端點的折射率）："),
             ("eq", "Δx = 2 q Δz / [√(ntop² − q²) + √(nbot² − q²)]",
@@ -312,7 +316,8 @@ def report_pages(
             ("p", "到此為止，教授題目要求的任務 (I)、(II)、任務二 (III) 與任務三 (IV) 核心內容與數值驗證已全部完成。接下來第 8–9 頁是兩項跟大一物理有關的補充討論，分別看眼高對可見分區的影響，以及各參數對近緣距離的敏感度。"),
         ]),
         # Body p.8 (PDF p.12): Supplementary Discussion 1
-        ("body", "5.1　補充討論（一）：不同眼高的可見性分區", [
+        ("body", "5　補充討論：眼高分區與參數敏感度", [
+            ("h", "5.1　不同眼高（0.50 m vs. 1.50 m）的可見性分區"),
             ("p", "前面的任務 (II) 只看了 280 m 一個代表物點，但實際看馬路時常會好奇：「為什麼蹲低看海市蜃樓特別明顯？」以及「為什麼遠處貼近路面的東西有時好像不見了？」。所以我們把物距從 60 m 掃到 650 m（60 格）、物高從 0.05 m 掃到 1.50 m（59 格），用 RK4 同時追蹤一整束光線，畫出眼高 0.50 m 與 1.50 m 的成像分區圖（共 7,080 格）。"),
             ("fig", "fig4_visibility.png"),
             ("caption", "圖 7：眼高 0.50 m（左）與 1.50 m（右）的可見性分區。灰：無像盲區；藍：只有正像；綠：同時有正像和倒像；紅點為第 3 頁的 (280 m, 0.65 m)。"),
@@ -329,7 +334,7 @@ def report_pages(
             ("p", "這邊判斷的是幾何上「有沒有光線連過來」，實際用肉眼或相機看不看得清楚，還是會受到亮度對比、解析度和熱空氣擾動的影響。"),
         ]),
         # Body p.9 (PDF p.13): Supplementary Discussion 2
-        ("compact_sens", "5.2　補充討論（二）：參數敏感度與熱層尺度 H", [
+        ("compact_sens", "5.2　參數敏感度分析與熱層尺度 H 掃描", [
             ("p", "我們想知道眼高 hₑ、地面溫差 ΔT、熱層尺度 H、背景氣溫 T∞ 與氣壓 P₀ 當中，到底是誰最左右積水近緣的距離。因為基準設定 hₑ ≫ H（0.50 m 是 0.02 m 的 25 倍），眼高處氣溫已接近 T∞，兩端折射率差 Δn ≈ (AP / T∞²) ΔT 與 ΔT 近似成正比；俯角很小時 Dc ≈ hₑ / √(2Δn/n)，用大一微積分對數全微分估算一下："),
             ("eq", "δDc / Dc ≈ δhₑ / hₑ − (1/2) δ(ΔT) / ΔT",
              r"\frac{\delta D_{c}}{D_{c}} \approx \frac{\delta h_{e}}{h_{e}} - \frac{1}{2}\frac{\delta(\Delta T)}{\Delta T}.",
@@ -382,7 +387,7 @@ def report_pages(
              "開源專案與互動模擬工具（GitHub 倉庫）",
              [
                  f"掃描右側 QR Code 或開啟：{REPO_URL}",
-                 "完整收錄 Python 光線追蹤與誤差分析程式碼、Overleaf LaTeX 原始檔、指令列試算工具（simulate.py），以及可直接在瀏覽器離線開啟的互動模擬網頁（docs/index.html）。",
+                 "完整收錄 Python 光線追蹤與誤差分析程式、Overleaf LaTeX 原始檔、simulate.py 指令列試算工具，以及可直接在瀏覽器離線開啟的互動模擬網頁（docs/index.html）。",
              ],
              "fig_qr.png"),
         ]),
@@ -498,6 +503,8 @@ def report_pdf(path, pages, figures):
         "abs_p": ParagraphStyle("AbstractBody", fontName=body_font, fontSize=10.1, leading=17.0, firstLineIndent=20, spaceAfter=8, wordWrap="CJK", textColor=ink),
         "keywords": ParagraphStyle("Keywords", fontName=body_font, fontSize=9.8, leading=16.0, spaceBefore=6, wordWrap="CJK", textColor=ink),
         "h": ParagraphStyle("Heading", fontName=heading_font, fontSize=11.3, leading=16.0, spaceBefore=6, spaceAfter=3, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
+        "h_lead": ParagraphStyle("LeadHeading", fontName=heading_font, fontSize=11.0, leading=15.0, spaceBefore=0, spaceAfter=3, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
+        "h_lead_compact": ParagraphStyle("LeadHeadingCompact", fontName=heading_font, fontSize=11.0, leading=14.6, spaceBefore=0, spaceAfter=2, wordWrap="CJK", textColor=colors.HexColor(NAVY)),
         "eq": ParagraphStyle("Equation", fontName=body_font, fontSize=10.3, leading=15.5, spaceBefore=2, spaceAfter=5, leftIndent=0, wordWrap="CJK", textColor=ink),
         "caption": ParagraphStyle("Caption", fontName=body_font, fontSize=8.4, leading=12.0, spaceBefore=2, spaceAfter=4.5, wordWrap="CJK", textColor=colors.HexColor(MUTED)),
         "ref": ParagraphStyle("Reference", fontName=body_font, fontSize=8.6, leading=12.6, spaceAfter=3, wordWrap="CJK", textColor=colors.HexColor(TEAL)),
@@ -616,7 +623,7 @@ def report_pdf(path, pages, figures):
         else:
             body.append(Paragraph(escape(title), styles["title"]))
 
-        for block in blocks:
+        for block_idx, block in enumerate(blocks):
             kind = block[0]
             if kind == "toc":
                 body.append(Spacer(1, 8))
@@ -678,7 +685,7 @@ def report_pdf(path, pages, figures):
                     max_width=eq_max_w,
                 )
                 pre_gap = 2 if tag == "compact_2fig" else 3
-                post_gap = 3 if tag == "compact_2fig" else 5
+                post_gap = 7 if tag == "compact_2fig" else 5
                 if eq_img is not None:
                     eq_tbl = Table(
                         [["", eq_img, Paragraph(f"({eq_num})", eq_num_style)]],
@@ -703,7 +710,7 @@ def report_pdf(path, pages, figures):
                 location = str(figures / value)
                 pixelw, pixelh = ImageReader(location).getSize()
                 if tag == "compact_2fig":
-                    img_w = 308
+                    img_w = 294
                 elif tag in ("body_med", "compact_sens"):
                     img_w = 428
                 else:
@@ -769,6 +776,10 @@ def report_pdf(path, pages, figures):
                 continue
             if tag == "abstract" and kind == "p":
                 body.append(Paragraph(markup(block[1], base_size=10.1), styles["abs_p"]))
+                continue
+            if kind == "h" and block_idx == 0:
+                lead_key = "h_lead_compact" if tag == "compact_2fig" else "h_lead"
+                body.append(Paragraph(markup(block[1], base_size=styles[lead_key].fontSize), styles[lead_key]))
                 continue
             body.append(Paragraph(markup(block[1], base_size=styles[kind].fontSize), styles[kind]))
 
@@ -956,6 +967,7 @@ def tex_report(report_dir, figures, pages):
 \hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy}
 \newcommand{\reporttitle}[1]{{\LARGE\sffamily\bfseries\color{navy}#1}\par\medskip}
 \newcommand{\reportheading}[1]{\medskip{\large\sffamily\bfseries\color{navy}#1}\par\smallskip}
+\newcommand{\reportsubheading}[1]{{\large\sffamily\bfseries\color{navy}#1}\par\smallskip}
 \newcommand{\tocmain}[2]{\vspace{5pt}{\normalsize\sffamily\bfseries #1}\hfill{\normalsize\sffamily\bfseries #2}\par}
 \newcommand{\tocsub}[2]{\hspace{1.4em}{\small #1}\ {\color{muted}\dotfill}\ {\small #2}\par}
 \begin{document}"""]
@@ -1003,7 +1015,7 @@ def tex_report(report_dir, figures, pages):
         if not (blocks and blocks[0][0] == "center_title"):
             content.append(r"\reporttitle{" + tex(title) + "}")
 
-        for block in blocks:
+        for block_idx, block in enumerate(blocks):
             kind = block[0]
             if kind == "center_title":
                 content.append(r"\vspace*{8pt}{\centering\Large\sffamily\bfseries " + tex(block[1]) + r"\par}\medskip")
@@ -1035,14 +1047,17 @@ def tex_report(report_dir, figures, pages):
                 )
             elif kind == "fig":
                 if tag == "compact_2fig":
-                    img_frac = ".62"
+                    img_frac = ".59"
+                    content.append(r"\vspace{3pt}\centerline{\includegraphics[width=" + img_frac + r"\linewidth]{figures/" + block[1] + "}}")
                 elif tag == "compact_sens":
                     img_frac = ".75"
+                    content.append(r"\centerline{\includegraphics[width=" + img_frac + r"\linewidth]{figures/" + block[1] + "}}")
                 elif tag == "body_med":
                     img_frac = ".82"
+                    content.append(r"\centerline{\includegraphics[width=" + img_frac + r"\linewidth]{figures/" + block[1] + "}}")
                 else:
                     img_frac = ".88"
-                content.append(r"\centerline{\includegraphics[width=" + img_frac + r"\linewidth]{figures/" + block[1] + "}}")
+                    content.append(r"\centerline{\includegraphics[width=" + img_frac + r"\linewidth]{figures/" + block[1] + "}}")
             elif kind == "table":
                 rows = block[1]
                 columns = len(rows[0])
@@ -1090,7 +1105,8 @@ def tex_report(report_dir, figures, pages):
                 latex_math = block[2] if len(block) >= 3 else tex(block[1])
                 content.append("\\begin{equation}\n" + latex_math + "\n\\end{equation}")
             elif kind == "h":
-                content.append(r"\reportheading{" + tex(block[1]) + "}")
+                macro = r"\reportsubheading" if block_idx == 0 else r"\reportheading"
+                content.append(macro + "{" + tex(block[1]) + "}")
             elif kind == "caption":
                 content.append(r"{\footnotesize\color{muted}" + tex(block[1]) + r"}\par\smallskip")
             elif kind == "keywords":
