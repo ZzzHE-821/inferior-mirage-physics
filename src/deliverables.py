@@ -179,7 +179,7 @@ def report_pages(
             ("rule",),
             ("p", "全篇物理推導、數值模擬與圖表座標軸皆採用國際單位制（SI）；僅於小尺度高度與視角讀值時輔以 mm、cm、km 或度（°）標示。核心物理量、座標變數與採用常數彙整如表 1。"),
             ("caption", "表 1：本專題採用之物理符號、數值常數與 SI 單位定義。"),
-            ("table", nomenclature_rows, (0.10, 0.22, 0.21, 0.13, 0.34)),
+            ("table", nomenclature_rows, (0.10, 0.205, 0.19, 0.13, 0.375)),
             ("h", "座標系與三個容易搞混的距離"),
             ("p", "我們把眼睛放在 (0, hₑ)，x 軸水平朝遠方，z 軸垂直向上，路面設在 z = 0；仰角 α 向上為正，俯角 β = −α。為避免計算時混淆，全篇分開記錄三個距離：物距 xₛ（物體實際距離）、轉向距離 xₜ（彎曲光線最低點位置），以及表觀距離 D（視線直線延長第一次撞到路面的距離）。球面模型中，水平距離改以地表弧長 Rφ 表示。"),
         ]),
@@ -1064,14 +1064,14 @@ def tex_report(report_dir, figures, pages):
                 if tag == "nomenclature":
                     environment = "tabularx"
                     specification = (
-                        r">{\raggedright\arraybackslash}p{0.10\linewidth}"
-                        r">{\raggedright\arraybackslash}p{0.22\linewidth}"
-                        r">{\raggedright\arraybackslash}p{0.21\linewidth}"
-                        r">{\raggedright\arraybackslash}p{0.13\linewidth}"
-                        r">{\raggedright\arraybackslash}X"
+                        r"@{}>{\raggedright\arraybackslash}p{0.095\linewidth}"
+                        r">{\raggedright\arraybackslash}p{0.195\linewidth}"
+                        r">{\raggedright\arraybackslash}p{0.185\linewidth}"
+                        r">{\raggedright\arraybackslash}p{0.122\linewidth}"
+                        r">{\raggedright\arraybackslash}X@{}"
                     )
                     font_cmd = r"\footnotesize"
-                    extra_sep = r"\setlength{\tabcolsep}{3pt}"
+                    extra_sep = r"\setlength{\tabcolsep}{2.2pt}"
                 elif columns == 3:
                     w0, w1 = (0.31, 0.25) if tag == "front" else (0.18, 0.34)
                     environment = "tabularx"
