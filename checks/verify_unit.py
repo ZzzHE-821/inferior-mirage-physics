@@ -135,6 +135,10 @@ def test_raw_and_deliverables():
     assert r"\theta" in tex
     assert tex.count(r"\begin{equation}") == 7 and tex.count(r"\end{equation}") == 7
     assert "$$" not in tex, "Accidental adjacent $$ in main.tex"
+    assert r"$R\phi$" in tex
+    assert r"-{}-target-x" in tex and r"-{}-target-z" in tex
+    assert r"-(D_{c}^{2} / h_{e})" in tex
+    assert r"$h_{e} / \tan(" in tex
     assert "https://github.com/ZzzHE-821/inferior-mirage-physics" in tex
     assert r"n_{\mathrm{top}}" in tex
     assert "tcolorbox" in tex and "fig_qr.png" in tex and r"\begin{document}" in tex

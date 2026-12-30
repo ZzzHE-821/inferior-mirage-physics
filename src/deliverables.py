@@ -179,7 +179,7 @@ def report_pages(
             ("h", "正像、倒像與表觀積水邊緣"),
             ("p", "我們利用光路可逆原理從眼睛反向射光，找出距離 280 m、高 0.65 m 的物點所對應的兩個觀測仰角："),
             ("p", f"1. 正像（上方直達光）：仰角 {(-direct[3]):+.5f}°，在物平面上的斜率 dz/dα = {direct[4]:+.2f} m/°。斜率為正代表物體越高，視線也要抬越高，所以影像方向和實物一樣。"),
-            ("p", f"2. 倒像（下方彎曲光）：仰角 {(-inverse[3]):+.5f}°，在物平面上的斜率 dz/dα = {inverse[4]:+.2f} m/°。斜率為負代表物體越高的地方反而要往下看，所以看到的是倒過來的虛像；這道光線最低點離地 {inverse[5]*1000:.2f} mm，把它的視線往回直線延長到路面 hₑ / tan({inverse[3]:.5f}°) 約落在 {near:.1f} m。"),
+            ("p", f"2. 倒像（下方彎曲光）：仰角 {f'{(-inverse[3]):+.5f}'.replace('-', '−')}°，在物平面上的斜率 dz/dα = {f'{inverse[4]:+.2f}'.replace('-', '−')} m/°。斜率為負代表物體越高的地方反而要往下看，所以看到的是倒過來的虛像；這道光線最低點離地 {inverse[5]*1000:.2f} mm，把它的視線往回直線延長到路面 hₑ / tan({inverse[3]:.5f}°) 約落在 {near:.1f} m。"),
             ("p", "從圖 3 右圖也能看出一個轉折點：在該曲線上斜率由負轉正的極小值位置，就是這條距離下能看到的最矮高度；低於這個高度的物體不會有光線連到眼睛。不同眼高下整個平面的可見分區變化，會在第 9 頁補充討論（一）呈現。"),
         ]),
         # Page 5: Task II (III) part 1
@@ -280,7 +280,7 @@ def report_pages(
             ("eq", "δDc / Dc ≈ δhₑ / hₑ − (1/2) δ(ΔT) / ΔT",
              r"\frac{\delta D_{c}}{D_{c}} \approx \frac{\delta h_{e}}{h_{e}} - \frac{1}{2}\frac{\delta(\Delta T)}{\Delta T}.",
              r"\frac{\delta D_{c}}{D_{c}} \approx \frac{\delta h_{e}}{h_{e}} - \frac{1}{2}\frac{\delta(\Delta T)}{\Delta T}."),
-            ("p", "意思是近緣大致和眼高成正比，對地面溫差則是 −1/2 次方關係；如果溫差多 10%，近緣會往近處移約 5%。下面我們一次只微調一個參數，並順便加入實際量角時的讀值誤差（俯角 ±0.01°，依 δDc ≈ −Dc² δβ / hₑ 會被放大成距離誤差）："),
+            ("p", "意思是近緣大致和眼高成正比，對地面溫差則是 −1/2 次方關係；如果溫差多 10%，近緣會往近處移約 5%。下面我們一次只微調一個參數，並順便加入實際量角時的讀值誤差（俯角 ±0.01°，依 δDc ≈ −(Dc² / hₑ) δβ 會被放大成距離誤差）："),
             ("table", [
                 ("參數", "基準值", "微調範圍", "近緣下界 (m)", "近緣上界 (m)", "變化寬度 (m)"),
                 *((r[0], r[1], r[2], f"{r[3]:.3f}", f"{r[5]:.3f}", f"{r[6]:.3f}" if r[6] >= 0.001 else "< 0.001")
@@ -622,7 +622,9 @@ def tex_report(report_dir, figures, pages):
         "°": r"$^{\circ}$", "≫": r"$\gg$",
     }
     math_tokens = (
+        ("δDc ≈ −(Dc² / hₑ) δβ", r"$\delta D_{c} \approx -(D_{c}^{2} / h_{e})\,\delta\beta$"),
         ("hₑ,min", r"$h_{e,\min}$"),
+        ("Rφ", r"$R\phi$"),
         ("ntop²", r"$n_{\mathrm{top}}^{2}$"),
         ("nbot²", r"$n_{\mathrm{bot}}^{2}$"),
         ("ntop", r"$n_{\mathrm{top}}$"),
@@ -664,6 +666,11 @@ def tex_report(report_dir, figures, pages):
         i = 0
         n = len(segment)
         while i < n:
+            m_tan = re.match(r"hₑ / tan\(([0-9.]+)°\)", segment[i:])
+            if m_tan:
+                emit_tok(out, r"$h_{e} / \tan(" + m_tan.group(1) + r"^{\circ})$")
+                i += m_tan.end()
+                continue
             matched = False
             for src, dst in math_tokens:
                 if segment.startswith(src, i):
@@ -714,10 +721,11 @@ def tex_report(report_dir, figures, pages):
         return "".join(parts)
 
     def tex_code_line(line):
-        return "".join({
+        escaped = "".join({
             "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#",
             "_": r"\_", "{": r"\{", "}": r"\}", " ": r"\ ",
         }.get(ch, ch) for ch in line)
+        return escaped.replace("--", "-{}-")
 
     content = [r"""% !TEX program = xelatex
 \documentclass[10pt,a4paper,fontset=none]{ctexart}
@@ -730,7 +738,7 @@ def tex_report(report_dir, figures, pages):
   \IfFontExistsTF{Noto Sans CJK SC}{\setCJKsansfont[AutoFakeBold=2.0]{Noto Sans CJK SC}}{%
     \setCJKsansfont[AutoFakeBold=2.0]{FandolHei-Regular}}}
 \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}
-\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.84]{DejaVu Sans Mono}}{}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.84,Ligatures=ResetAll]{DejaVu Sans Mono}}{}
 \definecolor{navy}{HTML}{1B2A4A}
 \definecolor{teal}{HTML}{117571}
 \definecolor{muted}{HTML}{4F5D70}
