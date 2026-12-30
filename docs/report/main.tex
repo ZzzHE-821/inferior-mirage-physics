@@ -1,6 +1,6 @@
 % !TEX program = xelatex
 \documentclass[10pt,a4paper,fontset=none]{ctexart}
-\usepackage[margin=1.55cm,top=1.65cm,bottom=1.55cm,headheight=13pt,headsep=8pt,footskip=16pt]{geometry}
+\usepackage[margin=1.55cm,top=1.95cm,bottom=1.45cm,headheight=14pt,headsep=16pt,footskip=16pt]{geometry}
 \usepackage{booktabs,tabularx,array,graphicx,amsmath,amssymb,xcolor,hyperref,fancyhdr,tcolorbox}
 \IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK TC}}{%
   \IfFontExistsTF{Noto Serif CJK SC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK SC}}{%
@@ -29,23 +29,23 @@
 \rhead{\footnotesize\color{muted}國立中興大學普通物理期末專題報告}
 \rfoot{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\headrule}{{\color{rulegray}\hrule height \headrulewidth width \headwidth\vskip-\headrulewidth}}
 \renewcommand{\footrulewidth}{0pt}
 \hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy}
-\newcommand{\reporttitle}[1]{{\LARGE\sffamily\bfseries\color{navy}#1}\par\medskip}
-\newcommand{\reportheading}[1]{\medskip{\large\sffamily\bfseries\color{navy}#1}\par\smallskip}
-\newcommand{\reportsubheading}[1]{{\large\sffamily\bfseries\color{navy}#1}\par\smallskip}
-\newcommand{\tocmain}[2]{\vspace{5pt}{\normalsize\sffamily\bfseries #1}\hfill{\normalsize\sffamily\bfseries #2}\par}
-\newcommand{\tocsub}[2]{\hspace{1.4em}{\small #1}\ {\color{muted}\dotfill}\ {\small #2}\par}
+\newcommand{\reporttitle}[1]{\vspace*{2pt}{\LARGE\sffamily\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\reportheading}[1]{\medskip{\large\sffamily\bfseries\color{navy}#1\par}\smallskip}
+\newcommand{\reportsubheading}[1]{{\large\sffamily\bfseries\color{navy}#1\par}\smallskip}
+\newcommand{\tocmain}[2]{\vspace{5pt}{\normalsize\sffamily\bfseries #1\hfill #2\par}}
+\newcommand{\tocsub}[2]{\hspace{1.4em}{\small #1\ {\color{muted}\dotfill}\ #2\par}}
 \begin{document}
 \thispagestyle{empty}
 \vspace*{2.2cm}
-{\centering{\large\sffamily\bfseries\color{navy} 國立中興大學電機資訊學院學士班}\par\vspace{6pt}
-{\normalsize\color{muted} 普通物理期末專題書面報告}\par\vspace{2.2cm}
+{\centering{\large\sffamily\bfseries\color{navy} 國立中興大學電機資訊學院學士班\par}\vspace{6pt}
+{\normalsize\color{muted} 普通物理期末專題書面報告\par}\vspace{2.2cm}
 \textcolor{navy}{\rule{\linewidth}{1.6pt}}\par\vspace{1.0cm}
-{\huge\sffamily\bfseries 熱路面上的下現海市蜃樓}\par\vspace{12pt}
-{\large\sffamily\bfseries\color{navy} 基於梯度折射率光線追蹤之成像條件、遠距曲率與分層誤差分析}\par\vspace{12pt}
-{\normalsize\textit{\color{muted}Inferior Mirage over Hot Asphalt: Gradient-Index Ray Tracing,\\Distance Inversion, and Layer-Discretization Error Analysis}}\par\vspace{1.0cm}
+{\huge\sffamily\bfseries 熱路面上的下現海市蜃樓\par}\vspace{12pt}
+{\large\sffamily\bfseries\color{navy} 基於梯度折射率光線追蹤之成像條件、遠距曲率與分層誤差分析\par}\vspace{12pt}
+{\normalsize\textit{\color{muted}Inferior Mirage over Hot Asphalt: Gradient-Index Ray Tracing,\\Distance Inversion, and Layer-Discretization Error Analysis\par}}\vspace{1.0cm}
 \textcolor{navy}{\rule{\linewidth}{1.6pt}}\par\vfill
 \begin{tabular}{p{3.6cm}p{7.8cm}}\toprule
 {\sffamily\bfseries 組員姓名／學號} & 林育賢　學號：4115064210 \\[6pt]
@@ -62,7 +62,7 @@
 }
 \clearpage
 \reporttitle{目　錄}
-\vspace{-4pt}\textcolor{rulegray}{\rule{\linewidth}{0.6pt}}\par\medskip
+\vspace{-4pt}\noindent{\color{rulegray}\hrule height 0.6pt}\vspace{10pt}
 \vspace{4pt}
 \tocmain{符號與物理常數總表}{iii}
 \tocmain{1　梯度折射率與光線行進模型（任務 I）}{1}
@@ -85,9 +85,9 @@
 \clearpage
 {\renewcommand{\arraystretch}{1.04}
 \reporttitle{符號與物理常數總表（Nomenclature）}
-\vspace{-4pt}\textcolor{rulegray}{\rule{\linewidth}{0.6pt}}\par\medskip
+\vspace{-4pt}\noindent{\color{rulegray}\hrule height 0.6pt}\vspace{10pt}
 全篇物理推導、數值模擬與圖表座標軸皆採用國際單位制（SI）；僅於小尺度高度與視角讀值時輔以 mm、cm、km 或度（$^{\circ}$）標示。核心物理量、座標變數與採用常數彙整如表 1。\par
-{\footnotesize\color{muted}表 1：本專題採用之物理符號、數值常數與 SI 單位定義。}\par\smallskip
+{\footnotesize\color{muted}表 1：本專題採用之物理符號、數值常數與 SI 單位定義。\par}\smallskip
 {\footnotesize\setlength{\tabcolsep}{2.2pt}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.095\linewidth}>{\raggedright\arraybackslash}p{0.195\linewidth}>{\raggedright\arraybackslash}p{0.185\linewidth}>{\raggedright\arraybackslash}p{0.122\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
 {\sffamily\bfseries 符號} & {\sffamily\bfseries 物理意義} & {\sffamily\bfseries 採用數值／定義} & {\sffamily\bfseries SI 單位} & {\sffamily\bfseries 備註與適用條件} \\ \midrule
 x、z & 水平距離與離地高度 & x $\geq$ 0、z $\geq$ 0 & m & 眼睛位於 (0, $h_{e}$)，z = 0 為平坦路面 \\
@@ -120,7 +120,7 @@ N、$\Delta z$ & 垂直分層數與單層厚度 & N = 10–1280 & 無因次、m 
 \end{equation}
 光線在最接近地面的轉向點剛好呈水平（$\alpha$ = 0），因此轉向高度 $z_{t}$ 滿足 q = n($z_{t}$)。在這個專題裡，我們使用四階 Runge–Kutta（RK4）法從眼睛的位置往遠方一步一步推進，算出整條光線的軌跡 (x, z) 與斜率 tan $\alpha$；RK4 的數值收斂階數會在第 7 頁用已知解析解驗證。\par
 \centerline{\includegraphics[width=.88\linewidth]{figures/fig2_rays.png}}
-{\footnotesize\color{muted}圖 1：眼高 0.50 m、H = 0.02 m 時的光線路徑。左：固定 $\Delta T$ = 20 K 改變俯角（0.38$^{\circ}$ 超過臨界角直接觸地）；右：固定俯角 0.28$^{\circ}$ 改變地面溫差 $\Delta T$（10 K 時折射彎曲不足而觸地）。}\par\smallskip
+{\footnotesize\color{muted}圖 1：眼高 0.50 m、H = 0.02 m 時的光線路徑。左：固定 $\Delta T$ = 20 K 改變俯角（0.38$^{\circ}$ 超過臨界角直接觸地）；右：固定俯角 0.28$^{\circ}$ 改變地面溫差 $\Delta T$（10 K 時折射彎曲不足而觸地）。\par}\smallskip
 \reportheading{1.2　入射俯角與折射率梯度的影響}
 1. 改變俯角（左圖）：貼地空氣越靠近路面溫度越高，dn/dz > 0，所以 d$\alpha$/dx > 0，光線會不斷往上方彎回去。俯角比較小時，光線斜斜進入熱層的時間較長、在離地較高的地方就能轉向；俯角接近臨界角時，光線會貼近地面才勉強折返；一旦超過臨界角，轉向之前就會直接打到柏油路。\par
 2. 改變折射率梯度（右圖）：地面與背景的溫差 $\Delta T$ 越大，垂直折射率梯度 dn/dz 也越大，光線曲率 d$\alpha$/dx 就越強。在同一個 0.28$^{\circ}$ 的俯角下，$\Delta T$ = 10 K 會直接撞地，$\Delta T$ = 20 K 會在離地約 6.55 mm 處轉向，$\Delta T$ = 30 K 則在更靠前、更高的位置就提早彎起來。另一項決定梯度的熱層厚度 H，會在第 9 頁補充討論（二）中另做掃描比較。\par
@@ -134,16 +134,16 @@ T(z) = T_{\infty} + \Delta T \exp\!\left(-\frac{z}{H}\right).
 \begin{equation}
 n(z) = 1 + \frac{AP}{T(z)}, \qquad \frac{dn}{dz} = \frac{AP\Delta T \exp(-z/H)}{H\,T(z)^{2}}.
 \end{equation}
-{\footnotesize\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}X}\toprule
+{\footnotesize\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
 符號 & 使用數值 & 說明與參考來源 \\ \midrule
 A & 7.872 $\times$ $10^{-7}$ K/Pa & 乾空氣可見光折射係數（[1] 式 1，換算為 Pa） \\
 $P_{0}$、$T_{\infty}$ & 101,325 Pa、303.15 K & 標準大氣壓與 30 $^{\circ}$C 背景氣溫 \\
 $\Delta T$、H、$h_{e}$ & 20 K、0.02 m、0.50 m & 基準設定（參考 [1] 式 5 與圖 3，貼地空氣 50 $^{\circ}$C） \\
 R、g、$R_{a}$ & 6,371 km、9.80665 m/s$^{2}$、287.05 J/(kg·K) & 地球平均半徑、重力加速度與乾空氣常數 [3,4] \\
 \bottomrule\end{tabularx}}\par\smallskip
-{\footnotesize\color{muted}表 2：本報告採用的主要常數與基準模擬參數。}\par\smallskip
+{\footnotesize\color{muted}表 2：本報告採用的主要常數與基準模擬參數。\par}\smallskip
 \centerline{\includegraphics[width=.82\linewidth]{figures/fig1_profile.png}}
-{\footnotesize\color{muted}圖 2：貼近地面 10 cm 內的溫度（左）與折射度 (n $-$ 1) $\times$ $10^{6}$（右）。可以看出越貼地折射率越低。}\par\smallskip
+{\footnotesize\color{muted}圖 2：貼近地面 10 cm 內的溫度（左）與折射度 (n $-$ 1) $\times$ $10^{6}$（右）。可以看出越貼地折射率越低。\par}\smallskip
 代入基準參數後，高度 z = 0、2、10 cm 的氣溫分別是 50.00、37.36、30.13 $^{\circ}$C，折射率則是 1.000246830、1.000256880、1.000262997。因為兩點之間的 n 只差到小數點後第五位左右，如果直接把兩個接近 1.00025 的數相減容易損失精度，所以程式裡先做代數化簡，再用 expm1 算溫差。\par
 \begin{equation}
 \beta_{c} = \arccos\!\left[\frac{n(0)}{n(h_{e})}\right] = 2\arcsin\!\sqrt{\frac{n(h_{e}) - n(0)}{2\,n(h_{e})}}, \qquad D_{c} = \frac{h_{e}}{\tan\beta_{c}}.
@@ -159,10 +159,10 @@ R、g、$R_{a}$ & 6,371 km、9.80665 m/s$^{2}$、287.05 J/(kg·K) & 地球平均
 20 K & 0.32694$^{\circ}$ & 52.6 m & 87.6 m & 262.9 m \\
 30 K & 0.39436$^{\circ}$ & 43.6 m & 72.6 m & 217.9 m \\
 \bottomrule\end{tabular*}}\par\smallskip
-{\footnotesize\color{muted}表 3：固定 H = 0.02 m 時，不同溫差與眼高下的臨界俯角 $\beta_{c}$ 與表觀近緣距離 $D_{c}$（$\beta_{c}$ 取眼高 0.5 m；在此尺度下 0.3 m 與 1.5 m 的 $\beta_{c}$ 與之相差不到 6 $\times$ $10^{-5}$ $^{\circ}$）。}\par\smallskip
+{\footnotesize\color{muted}表 3：固定 H = 0.02 m 時，不同溫差與眼高下的臨界俯角 $\beta_{c}$ 與表觀近緣距離 $D_{c}$（$\beta_{c}$ 取眼高 0.5 m；在此尺度下 0.3 m 與 1.5 m 的 $\beta_{c}$ 與之相差不到 6 $\times$ $10^{-5}$ $^{\circ}$）。\par}\smallskip
 可以看到在 $h_{e}$ $\gg$ H 時，溫差越強、臨界俯角越大，積水邊緣就越靠近腳邊；而當 $\Delta T$ 固定時，眼高從 1.5 m 降到 0.3 m，表觀近緣會從 262.9 m 大幅拉近到 52.6 m（$\Delta T$ = 20 K），幾乎是跟眼高成正比縮小。\par
 \centerline{\includegraphics[width=.82\linewidth]{figures/fig3_images.png}}
-{\footnotesize\color{muted}圖 3：基準設定（$h_{e}$ = 0.50 m、$\Delta T$ = 20 K、H = 0.02 m）下，物距 280 m、物高 0.65 m 的兩條成像光路（左），以及固定 280 m 時物高對觀測仰角的關係（右）。}\par\smallskip
+{\footnotesize\color{muted}圖 3：基準設定（$h_{e}$ = 0.50 m、$\Delta T$ = 20 K、H = 0.02 m）下，物距 280 m、物高 0.65 m 的兩條成像光路（左），以及固定 280 m 時物高對觀測仰角的關係（右）。\par}\smallskip
 \reportheading{正像、倒像與表觀積水邊緣}
 我們利用光路可逆原理從眼睛反向射光，找出距離 280 m、高 0.65 m 的物點所對應的兩個觀測仰角：\par
 1. 正像（上方直達光）：仰角 +0.03069$^{\circ}$，在物平面上的斜率 dz/d$\alpha$ = +4.89 m/$^{\circ}$。斜率為正代表物體越高，視線也要抬越高，所以影像方向和實物一樣。\par
@@ -185,7 +185,7 @@ P(z) = P_{0}\exp\!\left(-\frac{g}{R_{a}}\int_{0}^{z}\frac{dz'}{T(z')}\right), \q
 球面 & 10,000 m & 0.5 m & — & — & — & 超過地平線 \\
 球面 & 10,000 m & 20 m & 0.15956$^{\circ}$ & 1.5412 K & 1.9799 K & 9,071.9 m \\
 \bottomrule\end{tabular*}}\par\smallskip
-{\footnotesize\color{muted}表 4：平面與球面模型反推 100 m、1 km、10 km 的結果（共 14 組，10 km 球面改用眼高 20 m 的原因見下頁）。最右欄為光路最低點距離，表觀距離 D 在第二欄。}\par\smallskip
+{\footnotesize\color{muted}表 4：平面與球面模型反推 100 m、1 km、10 km 的結果（共 14 組，10 km 球面改用眼高 20 m 的原因見下頁）。最右欄為光路最低點距離，表觀距離 D 在第二欄。\par}\smallskip
 \reportheading{為什麼遠距離不能只用平面等壓模型？}
 把距離從 100 m 拉到 10 km，俯角 $\beta$ 縮小一百倍，平面模型算出來的所需折射率差 $\Delta n$ $\approx$ 2 n $\sin^{2}$($\beta$/2) 則縮小一萬倍。可是空氣壓強本來就會隨高度變小（0.5 m 的靜力壓差會讓光線略微往下彎，方向跟蜃景相反）。下表把兩者拿來直接比較：\par
 {\footnotesize\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr}\toprule
@@ -194,20 +194,20 @@ P(z) = P_{0}\exp\!\left(-\frac{g}{R_{a}}\int_{0}^{z}\frac{dz'}{T(z')}\right), \q
 1,000 m & 0.02865$^{\circ}$ & 1.25 $\times$ $10^{-7}$ & 1.48 $\times$ $10^{-8}$ & 0.1186 (11.86\%) \\
 10,000 m & 0.00286$^{\circ}$ & 1.25 $\times$ $10^{-9}$ & 1.48 $\times$ $10^{-8}$ & 11.8572 (1185.72\%) \\
 \bottomrule\end{tabular*}}\par\smallskip
-{\footnotesize\color{muted}表 5：眼高 0.5 m 時，平面等壓模型忽略的重力靜力折射率差與熱層所需值比較。}\par\smallskip
+{\footnotesize\color{muted}表 5：眼高 0.5 m 時，平面等壓模型忽略的重力靜力折射率差與熱層所需值比較。\par}\smallskip
 100 m 時靜力氣壓差只佔 0.12\%，所以平面近似很夠用；到了 1 km 就佔了 11.9\%；到了 10 km，靜力氣壓差反而比熱層所需值大 11.9 倍而且方向相反。這也說明為什麼距離一拉遠，一定要把球面跟氣壓變化加進來算。\par
 \clearpage
 \reporttitle{3.2　地球曲率與幾何地平線上限（任務二 III）}
 除了氣壓之外，地球是圓的這件事也直接決定了視線摸不摸得到遠方路面。在半徑 R = 6,371 km 的球面上，直線視線跟地面的第一個交點必須滿足 D $\leq$ R arccos[R/(R + $h_{e}$)] $\approx$ $\surd$(2 R $h_{e}$)。眼高只有 0.5 m 時，幾何地平線大約在 2.524 km，所以 10 km 遠的路面其實已經被地球彎下去擋住，不管路面加熱到幾度都沒辦法直接連到眼睛。\par
 \centerline{\includegraphics[width=.88\linewidth]{figures/fig6_distance.png}}
-{\footnotesize\color{muted}圖 4：左：幾何地平線弧長隨眼高變化與 10 km 目標線；右：固定 H = 0.02 m、轉向高度 5 mm 時，各眼高需要的地面溫差。}\par\smallskip
+{\footnotesize\color{muted}圖 4：左：幾何地平線弧長隨眼高變化與 10 km 目標線；右：固定 H = 0.02 m、轉向高度 5 mm 時，各眼高需要的地面溫差。\par}\smallskip
 {\footnotesize\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr}\toprule
 目標距離 D & 可行解 (0–70 K) & 超過幾何地平線 & 超出 0–70 K 範圍 \\ \midrule
 100 m & 2 / 10 & 0 / 10 & 8 / 10 \\
 1,000 m & 7 / 10 & 0 / 10 & 3 / 10 \\
 10,000 m & 4 / 10 & 6 / 10 & 0 / 10 \\
 \bottomrule\end{tabular*}}\par\smallskip
-{\footnotesize\color{muted}表 6：10 種眼高（0.2–20 m）在 H = 0.02 m、5 mm 轉向條件下的球面可行性分類。}\par\smallskip
+{\footnotesize\color{muted}表 6：10 種眼高（0.2–20 m）在 H = 0.02 m、5 mm 轉向條件下的球面可行性分類。\par}\smallskip
 反過來算，如果想讓視線剛好切到 10 km 的地面，眼高至少要 $h_{e,\min}$ = R[sec(D/R) $-$ 1] $\approx$ 7.85 m。所以表 4 的示範改取眼高 20 m（這時地平線拉遠到約 15.96 km），在離地 5 mm 處轉向只需要大約 1.98 K 的地面溫差。\par
 不過實務上要注意兩點：第一，看 100 m 這麼近時，如果眼高超過 1 m，需要超過 70 K 的溫差才能轉向，一般馬路很難達到；第二，公里尺度的模擬雖然溫差需求不高，但現實中很難維持好幾公里都平坦、無風又溫度均勻，所以遠距蜃景比較常出現在海面或大型機場跑道上。\par
 \clearpage
@@ -220,15 +220,15 @@ P(z) = P_{0}\exp\!\left(-\frac{g}{R_{a}}\int_{0}^{z}\frac{dz'}{T(z')}\right), \q
 \Delta x = \frac{2q\,\Delta z}{\sqrt{n_{\mathrm{top}}^{2} - q^{2}} + \sqrt{n_{\mathrm{bot}}^{2} - q^{2}}}.
 \end{equation}
 \vspace{3pt}\centerline{\includegraphics[width=.59\linewidth]{figures/fig7_error.png}}
-{\footnotesize\color{muted}圖 5：0.28$^{\circ}$ 射線的轉向高度與距離誤差（log-log）。中點常值法在 10、20 層漏判轉向，因此圖上缺了這兩點。}\par\smallskip
+{\footnotesize\color{muted}圖 5：0.28$^{\circ}$ 射線的轉向高度與距離誤差（log-log）。中點常值法在 10、20 層漏判轉向，因此圖上缺了這兩點。\par}\smallskip
 {\scriptsize\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr}\toprule
 1280 層（層厚 0.391 mm） & 轉向高度誤差 & 轉向距離誤差 & z 收斂斜率 & x 收斂斜率 \\ \midrule
 中點常值法 (n) & 0.09272 mm & 0.62907 m & 0.858 & 0.549 \\
 層內線性法 ($n^{2}$) & 0.00063 mm & 1.9431 mm & 1.973 & 1.395 \\
 \bottomrule\end{tabular*}}\par\smallskip
-{\footnotesize\color{muted}表 7：1280 層單射線誤差與整體 log-log 收斂斜率。線性法在 640$\rightarrow$1280 層因轉向點落在層內的位置不同，距離誤差由 1.48 mm 微升至 1.94 mm，但整體高度斜率從 0.86 提升到 1.97。}\par\smallskip
+{\footnotesize\color{muted}表 7：1280 層單射線誤差與整體 log-log 收斂斜率。線性法在 640$\rightarrow$1280 層因轉向點落在層內的位置不同，距離誤差由 1.48 mm 微升至 1.94 mm，但整體高度斜率從 0.86 提升到 1.97。\par}\smallskip
 \vspace{3pt}\centerline{\includegraphics[width=.59\linewidth]{figures/fig8_layer_risk.png}}
-{\footnotesize\color{muted}圖 6：為了確認不是單一角度的巧合，我們掃描 16 個俯角（14 條轉向＋2 條觸地對照）$\times$ 8 種層數 $\times$ 2 方法（共 256 組）。左：漏判數；右：成功追跡案例的距離誤差 P95。}\par\smallskip
+{\footnotesize\color{muted}圖 6：為了確認不是單一角度的巧合，我們掃描 16 個俯角（14 條轉向＋2 條觸地對照）$\times$ 8 種層數 $\times$ 2 方法（共 256 組）。左：漏判數；右：成功追跡案例的距離誤差 P95。\par}\smallskip
 {\scriptsize\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr}\toprule
 層數 N & 常值漏判 & 常值中位 (m) & 常值 P95 (m) & 線性漏判 & 線性中位 (m) & 線性 P95 (m) \\ \midrule
 10 & 9/14 & 15.51 & 48.07 & 0/14 & 4.029 & 13.84 \\
@@ -240,7 +240,7 @@ P(z) = P_{0}\exp\!\left(-\frac{g}{R_{a}}\int_{0}^{z}\frac{dz'}{T(z')}\right), \q
 640 & 0/14 & 0.8901 & 7.163 & 0/14 & 0.005828 & 0.0361 \\
 1280 & 0/14 & 0.5952 & 5.548 & 0/14 & 0.002096 & 0.008013 \\
 \bottomrule\end{tabular*}}\par\smallskip
-{\footnotesize\color{muted}表 8：多角度分層統計摘要（兩種方法都沒有把觸地對照誤判為轉向）。P95 為第 95 百分位數，代表各角度中偏極端的誤差水準；1280 層時兩邊皆成功找出 14 條轉向，P95 誤差縮小約 692 倍。}\par\smallskip
+{\footnotesize\color{muted}表 8：多角度分層統計摘要（兩種方法都沒有把觸地對照誤判為轉向）。P95 為第 95 百分位數，代表各角度中偏極端的誤差水準；1280 層時兩邊皆成功找出 14 條轉向，P95 誤差縮小約 692 倍。\par}\smallskip
 }
 \clearpage
 \reporttitle{4.2　RK4 積分器解析驗證（任務三 IV）}
@@ -255,7 +255,7 @@ RK4 步數 & 步長 $\Delta x$ (m) & 終點高度絕對誤差 (m) & 觀察收斂
 32 & 1.09375 & 2.61 $\times$ $10^{-13}$ & 4.047 \\
 64 & 0.546875 & 1.57 $\times$ $10^{-14}$ & 4.060 \\
 \bottomrule\end{tabular*}}\par\smallskip
-{\footnotesize\color{muted}表 9：線性 $n^{2}$ 拋物線解析測試的 RK4 步長收斂結果（觀察階數穩定在 4 附近）。}\par\smallskip
+{\footnotesize\color{muted}表 9：線性 $n^{2}$ 拋物線解析測試的 RK4 步長收斂結果（觀察階數穩定在 4 附近）。\par}\smallskip
 \reportheading{其他交叉檢查}
 除了上述三個測試，表 4 裡所有平面與球面反推解的折射不變量殘差都小於 5 $\times$ $10^{-14}$。另外我們也為球面靜力模型獨立寫了一支球面 RK4 追蹤腳本，對 6 組球面可行解重新積分比對表觀交點距離，誤差全部小於 $10^{-3}$ m。\par
 到此為止，教授題目要求的任務 (I)、(II)、任務二 (III) 與任務三 (IV) 核心內容與數值驗證已全部完成。接下來第 8–9 頁是兩項跟大一物理有關的補充討論，分別看眼高對可見分區的影響，以及各參數對近緣距離的敏感度。\par
@@ -264,13 +264,13 @@ RK4 步數 & 步長 $\Delta x$ (m) & 終點高度絕對誤差 (m) & 觀察收斂
 \reportsubheading{5.1　不同眼高（0.50 m vs. 1.50 m）的可見性分區}
 前面的任務 (II) 只看了 280 m 一個代表物點，但實際看馬路時常會好奇：「為什麼蹲低看海市蜃樓特別明顯？」以及「為什麼遠處貼近路面的東西有時好像不見了？」。所以我們把物距從 60 m 掃到 650 m（60 格）、物高從 0.05 m 掃到 1.50 m（59 格），用 RK4 同時追蹤一整束光線，畫出眼高 0.50 m 與 1.50 m 的成像分區圖（共 7,080 格）。\par
 \centerline{\includegraphics[width=.88\linewidth]{figures/fig4_visibility.png}}
-{\footnotesize\color{muted}圖 7：眼高 0.50 m（左）與 1.50 m（右）的可見性分區。灰：無像盲區；藍：只有正像；綠：同時有正像和倒像；紅點為第 3 頁的 (280 m, 0.65 m)。}\par\smallskip
+{\footnotesize\color{muted}圖 7：眼高 0.50 m（左）與 1.50 m（右）的可見性分區。灰：無像盲區；藍：只有正像；綠：同時有正像和倒像；紅點為第 3 頁的 (280 m, 0.65 m)。\par}\smallskip
 {\footnotesize\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr}\toprule
 眼高 $h_{e}$ & 無像盲區 & 只有正像 & 正倒雙像 & 格點合計 \\ \midrule
 0.50 m & 52 & 1,054 & 2,434 & 3,540 \\
 1.50 m & 0 & 2,089 & 1,451 & 3,540 \\
 \bottomrule\end{tabular*}}\par\smallskip
-{\footnotesize\color{muted}表 10：兩個眼高在 60 $\times$ 59 格點中各區域的格數統計（依到達物平面的光線數與斜率正負分類）。}\par\smallskip
+{\footnotesize\color{muted}表 10：兩個眼高在 60 $\times$ 59 格點中各區域的格數統計（依到達物平面的光線數與斜率正負分類）。\par}\smallskip
 \reportheading{從分區圖看到的現象}
 1. 比較近的區域只有正像：距離不夠遠，光線還沒累積足夠的彎曲量就已經抵達物體平面，所以只能看到直達光。\par
 2. 比較遠且貼地的角落會出現盲區：往下看的光線不是先撞到柏油路，就是在熱層彎起來後高度已經飛過物點，結果低矮的物體在這個距離看不到，這就是為什麼遠處路面看起來像浮起或少了一段。\par
@@ -293,9 +293,9 @@ RK4 步數 & 步長 $\Delta x$ (m) & 終點高度絕對誤差 (m) & 觀察收斂
 大氣壓力 $P_{0}$ & 101,325 Pa & $\pm$800 Pa ($\pm$0.79\%) & 87.280 & 87.972 & 0.692 \\
 俯角讀值 $\beta$ & 0.327$^{\circ}$ & $\pm$0.01$^{\circ}$ & 85.023 & 90.389 & 5.365 \\
 \bottomrule\end{tabular*}}\par\smallskip
-{\footnotesize\color{muted}表 11：其餘參數固定時，單獨改變一個變因對基準近緣 87.624 m 的影響。溫差 $\pm$2 K 造成的變化最大。}\par\smallskip
+{\footnotesize\color{muted}表 11：其餘參數固定時，單獨改變一個變因對基準近緣 87.624 m 的影響。溫差 $\pm$2 K 造成的變化最大。\par}\smallskip
 \centerline{\includegraphics[width=.75\linewidth]{figures/fig5_sensitivity.png}}
-{\footnotesize\color{muted}圖 8：左：單一參數微調下的近緣變化範圍；右：固定 $\Delta T$ = 20 K、俯角 0.28$^{\circ}$，改變熱層尺度 H 對轉向高度與轉向距離的影響。}\par\smallskip
+{\footnotesize\color{muted}圖 8：左：單一參數微調下的近緣變化範圍；右：固定 $\Delta T$ = 20 K、俯角 0.28$^{\circ}$，改變熱層尺度 H 對轉向高度與轉向距離的影響。\par}\smallskip
 {\footnotesize\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr}\toprule
 熱層尺度 H (m) & dn/dz(0) (m$^{-1}$) & 臨界俯角 ($^{\circ}$) & 表觀近緣 (m) & 轉向高度 $z_{t}$ (mm) & 轉向距離 $x_{t}$ (m) \\ \midrule
 0.0050 & 3.06 $\times$ $10^{-3}$ & 0.32694 & 87.62 & 1.6370 & 103.445 \\
@@ -305,7 +305,7 @@ RK4 步數 & 步長 $\Delta x$ (m) & 終點高度絕對誤差 (m) & 觀察收斂
 0.1000 & 1.53 $\times$ $10^{-4}$ & 0.32576 & 87.94 & 31.7189 & 124.458 \\
 0.2000 & 7.64 $\times$ $10^{-5}$ & 0.31239 & 91.71 & 41.9225 & 142.173 \\
 \bottomrule\end{tabular*}}\par\smallskip
-{\footnotesize\color{muted}表 12：固定 $\Delta T$ = 20 K、眼高 0.50 m 時，不同熱層尺度 H 對應的地面梯度、臨界角、近緣與 0.28$^{\circ}$ 射線轉向位置。}\par\smallskip
+{\footnotesize\color{muted}表 12：固定 $\Delta T$ = 20 K、眼高 0.50 m 時，不同熱層尺度 H 對應的地面梯度、臨界角、近緣與 0.28$^{\circ}$ 射線轉向位置。\par}\smallskip
 從表 11 跟表 12 可以看到一個很有趣的差別：在 H 還遠小於眼高時，把它微調 $\pm$20\%，近緣變化不到 0.001 m，看起來好像沒影響；但如果從圖 8 右圖把 H 由 0.005 m 增厚到 0.20 m，同樣 0.28$^{\circ}$ 光線的轉向高度卻從 1.64 mm 升到 41.92 mm，轉向距離也從 103.4 m 變到 142.2 m，會直接影響遠景能不能看到倒像。\par
 }
 \clearpage
@@ -318,15 +318,15 @@ RK4 步數 & 步長 $\Delta x$ (m) & 終點高度絕對誤差 (m) & 觀察收斂
 \reportheading{模型限制}
 本模型假設路面平坦、空氣水平均勻且乾燥，沒有模擬風場、濕度、波長色散與熱空氣湍流造成的閃爍；實際在馬路上看到的影像對比與邊界清晰度，會受這些環境條件影響。[1,2,5]\par
 \reportheading{參考資料}
-{\small\href{https://siebrenvanderwerf.nl/docs/2011_AsphaltMirage_AO.pdf}{[1] van der Werf, S. Y. (2011). Noninverted images in inferior mirages. Applied Optics 50, F12–F15.}}\par
-{\small\href{https://emtoolbox.nist.gov/wavelength/documentation.asp}{[2] NIST. Index of Refraction of Air. Engineering Metrology Toolbox.}}\par
-{\small\href{https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html}{[3] NASA NSSDC. Sun Fact Sheet, Earth comparison column.}}\par
-{\small\href{https://www.grc.nasa.gov/www/k-12/airplane/atmosmet.html}{[4] NASA Glenn Research Center. Earth Atmosphere Model, Metric Units.}}\par
-{\small\href{https://doi.org/10.1007/s11434-011-4347-9}{[5] Zhou, H. et al. (2011). Road surface mirage: A bunch of hot air? Chin. Sci. Bull. 56, 962–968.}}\par
+{\small\href{https://siebrenvanderwerf.nl/docs/2011_AsphaltMirage_AO.pdf}{[1] van der Werf, S. Y. (2011). Noninverted images in inferior mirages. Applied Optics 50, F12–F15.}\par}
+{\small\href{https://emtoolbox.nist.gov/wavelength/documentation.asp}{[2] NIST. Index of Refraction of Air. Engineering Metrology Toolbox.}\par}
+{\small\href{https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html}{[3] NASA NSSDC. Sun Fact Sheet, Earth comparison column.}\par}
+{\small\href{https://www.grc.nasa.gov/www/k-12/airplane/atmosmet.html}{[4] NASA Glenn Research Center. Earth Atmosphere Model, Metric Units.}\par}
+{\small\href{https://doi.org/10.1007/s11434-011-4347-9}{[5] Zhou, H. et al. (2011). Road surface mirage: A bunch of hot air? Chin. Sci. Bull. 56, 962–968.}\par}
 \clearpage
 \reporttitle{A　開源程式碼與精簡重現說明}
-\vspace{-4pt}\textcolor{rulegray}{\rule{\linewidth}{0.6pt}}\par\medskip
+\vspace{-4pt}\noindent{\color{rulegray}\hrule height 0.6pt}\vspace{10pt}
 本專題完整 Python 程式碼、數據輸出表（14 份 CSV）、300 DPI 圖表、Overleaf LaTeX 原始檔與互動模擬網頁（docs/index.html）皆開源託管於 GitHub：\href{https://github.com/ZzzHE-821/inferior-mirage-physics}{\url{https://github.com/ZzzHE-821/inferior-mirage-physics}}。專案根目錄同時提供主要相依清單（requirements.txt）與精確版本鎖定檔（requirements-lock.txt，記錄實際執行之 Python 3.14.6、Windows 11 環境與所有間接依賴；核心套件為 NumPy 2.3.5、Pillow 13.0.0、ReportLab 4.4.10、Matplotlib 3.11.2），完整檔案結構詳見 README.md。於虛擬環境安裝鎖定依賴後，執行下列指令即可重現本報告全部表格與圖表：\par
-\begin{tcolorbox}[colback=codebg,colframe=bordergray,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=6pt,after skip=10pt]{\ttfamily\scriptsize\raggedright pip\ install\ -r\ requirements-lock.txt\ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ Install\ locked\ environment \\python\ main.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ Reproduce\ CSVs,\ figs,\ PDF\ \&\ LaTeX \\python\ simulate.py\ conditions\ -{}-target-x\ 280\ -{}-target-z\ 0.65\ \ \#\ Interactive\ CLI \\python\ checks/verify\_unit.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ Verify\ physics\ guards\ \&\ outputs \\python\ checks/verify\_boundaries.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ Verify\ spherical\ RK4\ cases}\end{tcolorbox}
-\begin{tcolorbox}[colback=cardbg,colframe=bordergray,boxrule=0.8pt,arc=6pt,left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=4pt,after skip=4pt]\begin{minipage}[c]{0.78\linewidth}{\normalsize\sffamily\bfseries\color{navy}開源專案與互動模擬工具（GitHub 倉庫）}\par\vspace{4pt}{\small 掃描右側 QR Code 或開啟：\href{https://github.com/ZzzHE-821/inferior-mirage-physics}{\url{https://github.com/ZzzHE-821/inferior-mirage-physics}}}\par\vspace{2pt}{\small 完整收錄 Python 光線追蹤與誤差分析程式、Overleaf LaTeX 原始檔、simulate.py 指令列試算工具，以及可直接在瀏覽器離線開啟的互動模擬網頁（docs/index.html）。}\end{minipage}\hfill\begin{minipage}[c]{0.20\linewidth}\raggedleft\includegraphics[width=2.3cm]{figures/fig_qr.png}\end{minipage}\end{tcolorbox}
+\begin{tcolorbox}[colback=codebg,colframe=bordergray,boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=6pt,after skip=10pt]{\ttfamily\scriptsize\raggedright pip\ install\ -r\ requirements-lock.txt\ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ Install\ locked\ environment \\python\ main.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ Reproduce\ CSVs,\ figs,\ PDF\ \&\ LaTeX \\python\ simulate.py\ conditions\ -{}-target-x\ 280\ -{}-target-z\ 0.65\ \ \#\ Interactive\ CLI \\python\ checks/verify\_unit.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ Verify\ physics\ guards\ \&\ outputs \\python\ checks/verify\_boundaries.py\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \#\ Verify\ spherical\ RK4\ cases\par}\end{tcolorbox}
+\begin{tcolorbox}[colback=cardbg,colframe=bordergray,boxrule=0.8pt,arc=6pt,left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=4pt,after skip=4pt]\begin{minipage}[c]{0.78\linewidth}{\normalsize\sffamily\bfseries\color{navy}開源專案與互動模擬工具（GitHub 倉庫）\par}\vspace{4pt}{\small 掃描右側 QR Code 或開啟：\href{https://github.com/ZzzHE-821/inferior-mirage-physics}{\url{https://github.com/ZzzHE-821/inferior-mirage-physics}}\par}\vspace{2pt}{\small 完整收錄 Python 光線追蹤與誤差分析程式、Overleaf LaTeX 原始檔、simulate.py 指令列試算工具，以及可直接在瀏覽器離線開啟的互動模擬網頁（docs/index.html）。\par}\end{minipage}\hfill\begin{minipage}[c]{0.20\linewidth}\raggedleft\includegraphics[width=2.3cm]{figures/fig_qr.png}\end{minipage}\end{tcolorbox}
 \end{document}

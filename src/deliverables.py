@@ -214,7 +214,7 @@ def report_pages(
                 ("P₀、T∞", "101,325 Pa、303.15 K", "標準大氣壓與 30 °C 背景氣溫"),
                 ("ΔT、H、hₑ", "20 K、0.02 m、0.50 m", "基準設定（參考 [1] 式 5 與圖 3，貼地空氣 50 °C）"),
                 ("R、g、Rₐ", "6,371 km、9.80665 m/s²、287.05 J/(kg·K)", "地球平均半徑、重力加速度與乾空氣常數 [3,4]"),
-            ], (0.21, 0.34, 0.45)),
+            ], (0.15, 0.38, 0.47)),
             ("caption", "表 2：本報告採用的主要常數與基準模擬參數。"),
             ("fig", "fig1_profile.png"),
             ("caption", "圖 2：貼近地面 10 cm 內的溫度（左）與折射度 (n − 1) × 10⁶（右）。可以看出越貼地折射率越低。"),
@@ -933,7 +933,7 @@ def tex_report(report_dir, figures, pages):
 
     content = [r"""% !TEX program = xelatex
 \documentclass[10pt,a4paper,fontset=none]{ctexart}
-\usepackage[margin=1.55cm,top=1.65cm,bottom=1.55cm,headheight=13pt,headsep=8pt,footskip=16pt]{geometry}
+\usepackage[margin=1.55cm,top=1.95cm,bottom=1.45cm,headheight=14pt,headsep=16pt,footskip=16pt]{geometry}
 \usepackage{booktabs,tabularx,array,graphicx,amsmath,amssymb,xcolor,hyperref,fancyhdr,tcolorbox}
 \IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK TC}}{%
   \IfFontExistsTF{Noto Serif CJK SC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK SC}}{%
@@ -962,14 +962,14 @@ def tex_report(report_dir, figures, pages):
 \rhead{\footnotesize\color{muted}國立中興大學普通物理期末專題報告}
 \rfoot{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\headrule}{{\color{rulegray}\hrule height \headrulewidth width \headwidth\vskip-\headrulewidth}}
 \renewcommand{\footrulewidth}{0pt}
 \hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy}
-\newcommand{\reporttitle}[1]{{\LARGE\sffamily\bfseries\color{navy}#1}\par\medskip}
-\newcommand{\reportheading}[1]{\medskip{\large\sffamily\bfseries\color{navy}#1}\par\smallskip}
-\newcommand{\reportsubheading}[1]{{\large\sffamily\bfseries\color{navy}#1}\par\smallskip}
-\newcommand{\tocmain}[2]{\vspace{5pt}{\normalsize\sffamily\bfseries #1}\hfill{\normalsize\sffamily\bfseries #2}\par}
-\newcommand{\tocsub}[2]{\hspace{1.4em}{\small #1}\ {\color{muted}\dotfill}\ {\small #2}\par}
+\newcommand{\reporttitle}[1]{\vspace*{2pt}{\LARGE\sffamily\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\reportheading}[1]{\medskip{\large\sffamily\bfseries\color{navy}#1\par}\smallskip}
+\newcommand{\reportsubheading}[1]{{\large\sffamily\bfseries\color{navy}#1\par}\smallskip}
+\newcommand{\tocmain}[2]{\vspace{5pt}{\normalsize\sffamily\bfseries #1\hfill #2\par}}
+\newcommand{\tocsub}[2]{\hspace{1.4em}{\small #1\ {\color{muted}\dotfill}\ #2\par}}
 \begin{document}"""]
 
     started_roman = False
@@ -979,12 +979,12 @@ def tex_report(report_dir, figures, pages):
             info = blocks[0][1]
             content.append(r"\thispagestyle{empty}")
             content.append(r"\vspace*{2.2cm}")
-            content.append(r"{\centering{\large\sffamily\bfseries\color{navy} " + tex(info["school"]) + r"}\par\vspace{6pt}")
-            content.append(r"{\normalsize\color{muted} " + tex(info["course"]) + r"}\par\vspace{2.2cm}")
+            content.append(r"{\centering{\large\sffamily\bfseries\color{navy} " + tex(info["school"]) + r"\par}\vspace{6pt}")
+            content.append(r"{\normalsize\color{muted} " + tex(info["course"]) + r"\par}\vspace{2.2cm}")
             content.append(r"\textcolor{navy}{\rule{\linewidth}{1.6pt}}\par\vspace{1.0cm}")
-            content.append(r"{\huge\sffamily\bfseries " + tex(info["title"]) + r"}\par\vspace{12pt}")
-            content.append(r"{\large\sffamily\bfseries\color{navy} " + tex(info["subtitle"]) + r"}\par\vspace{12pt}")
-            content.append(r"{\normalsize\textit{\color{muted}" + tex(info["en_subtitle"]).replace("\n", r"\\") + r"}}\par\vspace{1.0cm}")
+            content.append(r"{\huge\sffamily\bfseries " + tex(info["title"]) + r"\par}\vspace{12pt}")
+            content.append(r"{\large\sffamily\bfseries\color{navy} " + tex(info["subtitle"]) + r"\par}\vspace{12pt}")
+            content.append(r"{\normalsize\textit{\color{muted}" + tex(info["en_subtitle"]).replace("\n", r"\\") + r"\par}}\vspace{1.0cm}")
             content.append(r"\textcolor{navy}{\rule{\linewidth}{1.6pt}}\par\vfill")
             content.append(r"\begin{tabular}{p{3.6cm}p{7.8cm}}\toprule")
             content.append(r"{\sffamily\bfseries 組員姓名／學號} & " + tex(info["members"][0][0]) + r"　學號：" + info["members"][0][1] + r" \\[6pt]")
@@ -1025,18 +1025,18 @@ def tex_report(report_dir, figures, pages):
                     macro = r"\tocmain" if lvl == 0 else r"\tocsub"
                     content.append(macro + "{" + tex(lbl) + "}{" + tex(pg) + "}")
             elif kind == "rule":
-                content.append(r"\vspace{-4pt}\textcolor{rulegray}{\rule{\linewidth}{0.6pt}}\par\medskip")
+                content.append(r"\vspace{-4pt}\noindent{\color{rulegray}\hrule height 0.6pt}\vspace{10pt}")
             elif kind == "code":
                 body_lines = r" \\".join(tex_code_line(line) for line in block[1])
                 content.append(
                     r"\begin{tcolorbox}[colback=codebg,colframe=bordergray,boxrule=0.6pt,arc=2pt,"
                     r"left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=6pt,after skip=10pt]"
-                    r"{\ttfamily\scriptsize\raggedright " + body_lines + r"}\end{tcolorbox}"
+                    r"{\ttfamily\scriptsize\raggedright " + body_lines + r"\par}\end{tcolorbox}"
                 )
             elif kind == "qr_card":
                 card_title, card_lines, qr_name = block[1], block[2], block[3]
-                left_tex = r"{\normalsize\sffamily\bfseries\color{navy}" + tex(card_title) + r"}\par\vspace{4pt}"
-                left_tex += r"\par\vspace{2pt}".join(r"{\small " + tex(ln) + "}" for ln in card_lines)
+                left_tex = r"{\normalsize\sffamily\bfseries\color{navy}" + tex(card_title) + r"\par}\vspace{4pt}"
+                left_tex += r"\vspace{2pt}".join(r"{\small " + tex(ln) + r"\par}" for ln in card_lines)
                 content.append(
                     r"\begin{tcolorbox}[colback=cardbg,colframe=bordergray,boxrule=0.8pt,arc=6pt,"
                     r"left=10pt,right=10pt,top=8pt,bottom=8pt,before skip=4pt,after skip=4pt]"
@@ -1073,12 +1073,12 @@ def tex_report(report_dir, figures, pages):
                     font_cmd = r"\footnotesize"
                     extra_sep = r"\setlength{\tabcolsep}{2.2pt}"
                 elif columns == 3:
-                    w0, w1 = (0.31, 0.25) if tag == "front" else (0.18, 0.34)
+                    w0, w1 = (0.31, 0.25) if tag == "front" else (0.15, 0.37)
                     environment = "tabularx"
                     specification = (
-                        r">{\raggedright\arraybackslash}p{" + f"{w0:.2f}" + r"\linewidth}"
+                        r"@{}>{\raggedright\arraybackslash}p{" + f"{w0:.2f}" + r"\linewidth}"
                         r">{\raggedright\arraybackslash}p{" + f"{w1:.2f}" + r"\linewidth}"
-                        r">{\raggedright\arraybackslash}X"
+                        r">{\raggedright\arraybackslash}X@{}"
                     )
                     font_cmd = r"\footnotesize"
                     extra_sep = ""
@@ -1100,7 +1100,7 @@ def tex_report(report_dir, figures, pages):
                 content.append(r"\bottomrule\end{" + environment + r"}}\par\smallskip")
             elif kind == "ref":
                 label, url = block[1]
-                content.append(r"{\small\href{" + url + "}{" + tex(label) + r"}}\par")
+                content.append(r"{\small\href{" + url + "}{" + tex(label) + r"}\par}")
             elif kind == "eq":
                 latex_math = block[2] if len(block) >= 3 else tex(block[1])
                 content.append("\\begin{equation}\n" + latex_math + "\n\\end{equation}")
@@ -1108,7 +1108,7 @@ def tex_report(report_dir, figures, pages):
                 macro = r"\reportsubheading" if block_idx == 0 else r"\reportheading"
                 content.append(macro + "{" + tex(block[1]) + "}")
             elif kind == "caption":
-                content.append(r"{\footnotesize\color{muted}" + tex(block[1]) + r"}\par\smallskip")
+                content.append(r"{\footnotesize\color{muted}" + tex(block[1]) + r"\par}\smallskip")
             elif kind == "keywords":
                 content.append(r"\vspace{6pt}\noindent{\sffamily\bfseries 關鍵字：}" + tex(block[1]) + r"\par")
             else:
