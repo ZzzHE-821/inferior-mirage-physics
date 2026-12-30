@@ -933,7 +933,7 @@ def tex_report(report_dir, figures, pages):
 
     content = [r"""% !TEX program = xelatex
 \documentclass[10pt,a4paper,fontset=none]{ctexart}
-\usepackage[margin=1.55cm,top=1.95cm,bottom=1.45cm,headheight=14pt,headsep=16pt,footskip=16pt]{geometry}
+\usepackage[margin=1.55cm,top=1.75cm,bottom=1.50cm,headheight=13pt,headsep=11pt,footskip=16pt]{geometry}
 \usepackage{booktabs,tabularx,array,graphicx,amsmath,amssymb,xcolor,hyperref,fancyhdr,tcolorbox}
 \IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK TC}}{%
   \IfFontExistsTF{Noto Serif CJK SC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK SC}}{%
@@ -965,7 +965,7 @@ def tex_report(report_dir, figures, pages):
 \renewcommand{\headrule}{{\color{rulegray}\hrule height \headrulewidth width \headwidth\vskip-\headrulewidth}}
 \renewcommand{\footrulewidth}{0pt}
 \hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy}
-\newcommand{\reporttitle}[1]{\vspace*{2pt}{\LARGE\sffamily\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\reporttitle}[1]{{\LARGE\sffamily\bfseries\color{navy}#1\par}\medskip}
 \newcommand{\reportheading}[1]{\medskip{\large\sffamily\bfseries\color{navy}#1\par}\smallskip}
 \newcommand{\reportsubheading}[1]{{\large\sffamily\bfseries\color{navy}#1\par}\smallskip}
 \newcommand{\tocmain}[2]{\vspace{5pt}{\normalsize\sffamily\bfseries #1\hfill #2\par}}
@@ -1018,7 +1018,7 @@ def tex_report(report_dir, figures, pages):
         for block_idx, block in enumerate(blocks):
             kind = block[0]
             if kind == "center_title":
-                content.append(r"\vspace*{8pt}{\centering\Large\sffamily\bfseries " + tex(block[1]) + r"\par}\medskip")
+                content.append(r"\vspace*{4pt}{\centering\Large\sffamily\bfseries " + tex(block[1]) + r"\par}\medskip")
             elif kind == "toc":
                 content.append(r"\vspace{4pt}")
                 for lvl, lbl, pg in block[1]:

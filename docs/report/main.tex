@@ -1,6 +1,6 @@
 % !TEX program = xelatex
 \documentclass[10pt,a4paper,fontset=none]{ctexart}
-\usepackage[margin=1.55cm,top=1.95cm,bottom=1.45cm,headheight=14pt,headsep=16pt,footskip=16pt]{geometry}
+\usepackage[margin=1.55cm,top=1.75cm,bottom=1.50cm,headheight=13pt,headsep=11pt,footskip=16pt]{geometry}
 \usepackage{booktabs,tabularx,array,graphicx,amsmath,amssymb,xcolor,hyperref,fancyhdr,tcolorbox}
 \IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK TC}}{%
   \IfFontExistsTF{Noto Serif CJK SC}{\setCJKmainfont[AutoFakeBold=2.0]{Noto Serif CJK SC}}{%
@@ -32,7 +32,7 @@
 \renewcommand{\headrule}{{\color{rulegray}\hrule height \headrulewidth width \headwidth\vskip-\headrulewidth}}
 \renewcommand{\footrulewidth}{0pt}
 \hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy}
-\newcommand{\reporttitle}[1]{\vspace*{2pt}{\LARGE\sffamily\bfseries\color{navy}#1\par}\medskip}
+\newcommand{\reporttitle}[1]{{\LARGE\sffamily\bfseries\color{navy}#1\par}\medskip}
 \newcommand{\reportheading}[1]{\medskip{\large\sffamily\bfseries\color{navy}#1\par}\smallskip}
 \newcommand{\reportsubheading}[1]{{\large\sffamily\bfseries\color{navy}#1\par}\smallskip}
 \newcommand{\tocmain}[2]{\vspace{5pt}{\normalsize\sffamily\bfseries #1\hfill #2\par}}
@@ -54,7 +54,7 @@
 \end{tabular}\par}\vspace*{1.6cm}
 \clearpage\pagenumbering{roman}
 {\setlength{\parindent}{2em}\setlength{\parskip}{6pt}\linespread{1.22}\selectfont
-\vspace*{8pt}{\centering\Large\sffamily\bfseries 摘　要\par}\medskip
+\vspace*{4pt}{\centering\Large\sffamily\bfseries 摘　要\par}\medskip
 炎熱夏季的柏油路常在遠方出現宛如積水的倒影，這類現象屬於貼地熱空氣所造成的下現海市蜃樓。本專題使用 Python 建立二維梯度折射率光線追蹤程式，從司乃耳定律導出水平分層的折射不變量與連續光線微分方程，結合乾空氣指數溫度剖面與四階 Runge–Kutta（RK4）數值積分，依序完成光路與俯角／梯度分析（任務 I）、折射率剖面與形成條件（任務 II）、100 m／1 km／10 km 遠距反推（任務二 III），以及數值分層誤差與改善證明（任務三 IV），並於後方補充眼高可見分區與參數敏感度討論。\par
 在背景氣溫 30 $^{\circ}$C、貼地空氣溫差 $\Delta T$ = 20 K、熱層特徵厚度 H = 2 cm、眼高 $h_{e}$ = 0.50 m 的基準設定下，臨界俯角約 $\beta_{c}$ = 0.327$^{\circ}$，最靠近眼睛的表觀積水邊緣約在 $D_{c}$ = 87.6 m；距離 280 m、高 0.65 m 的目標點會同時形成上方直達正像與下方彎曲倒像，轉向點離地僅 12.66 mm。延伸至遠距情境時，10 km 處受地球曲率與幾何地平線限制，0.50 m 眼高無法直接看見第一交點（相切眼高需約 7.85 m），且球面模型中的靜力氣壓差已是平面熱層所需折射率差的 11.9 倍，說明遠距計算不可直接忽略大氣壓力隨高度的變化。\par
 在數值誤差驗證方面，將傳統中點常值分層改寫為層內線性 $n^{2}$ 分層後，10 層的轉向漏判從 9/14 降至 0/14，1280 層之 P95 轉向距離誤差則從 5.55 m 縮小至 8.01 mm（改善 692 倍），並以拋物線折射率剖面的解析解驗證 RK4 具四階收斂特性。補充討論亦顯示，將眼高由 1.50 m 降至 0.50 m 可使掃描範圍內的雙像格點增加 68\%；參數敏感度分析則指出 $\Delta T$ 與 $h_{e}$ 主導表觀近緣距離 $D_{c}$，而熱層尺度 H 主要改變轉向高度與成像距離分佈。\par
