@@ -1,4 +1,4 @@
-"""Run all experiments, generate 8 report figures, and build the 12-page PDF report."""
+"""Run all experiments, generate 8 report figures, and build the 15-page PDF report."""
 
 import argparse
 import csv
@@ -107,7 +107,7 @@ def main():
         conv_orders, hydro_comp, vis_summary, sensitivity, scale_rows, sph_scan, risk_summary,
         latex=args.latex, sources_only=args.sources_only,
     )
-    print("Verified core tasks (I)-(IV) + 4 extensions; generated 14 CSVs, 8 figures + QR code, and 12-page PDF report.")
+    print("Verified core tasks (I)-(IV) + 4 extensions; generated 14 CSVs, 8 figures + QR code, and 15-page PDF report (cover + i-iii + 1-11).")
 
 
 if __name__ == "__main__":

@@ -139,6 +139,8 @@ def test_raw_and_deliverables():
     assert r"-{}-target-x" in tex and r"-{}-target-z" in tex
     assert r"-(D_{c}^{2} / h_{e})" in tex
     assert r"$h_{e} / \tan(" in tex
+    assert r"\pagenumbering{roman}" in tex and r"\pagenumbering{arabic}" in tex
+    assert r"\tocmain{" in tex and "Nomenclature" in tex and "國立中興大學電機資訊學院學士班" in tex
     assert "https://github.com/ZzzHE-821/inferior-mirage-physics" in tex
     assert r"n_{\mathrm{top}}" in tex
     assert "tcolorbox" in tex and "fig_qr.png" in tex and r"\begin{document}" in tex
